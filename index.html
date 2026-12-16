@@ -667,6 +667,14 @@ code,pre,kbd{font-family:var(--mono);font-size:13px}
 .dl-card .btn{margin-top:auto;width:100%}
 .dl-card--eco{border-color:rgba(50,164,83,.3)}
 .dl-card--eco .dl-card__ico{border-color:rgba(50,164,83,.4);color:#7EDDA4;background:rgba(50,164,83,.1)}
+.dl-card--web{border-color:var(--brand-line);background:linear-gradient(180deg,rgba(79,157,255,.075),rgba(255,255,255,.018))}
+.dl-card--web .dl-card__ico{border-color:var(--brand-line);color:#9FC6FF;background:var(--brand-soft)}
+.dl-card__acts{display:grid;gap:8px;margin-top:auto}
+.dl-card__acts .btn{margin-top:0;width:100%}
+.dl-card__alt{font-size:12.2px;color:var(--text-3);text-align:center;text-decoration:none;line-height:1.6}
+.dl-card__alt:hover{color:var(--text-2);text-decoration:underline}
+.dl-card--soon{border-style:dashed;border-color:var(--line-strong)}
+.dl-card--soon .dl-card__ico{color:var(--text-3);background:rgba(255,255,255,.028)}
 .dl-note{
   margin-top:22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;
   padding:18px 20px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.02);
@@ -897,12 +905,12 @@ table.tbl td:first-child{font-family:var(--mono);color:#CFE3FF}
         <span class="l2">一套能自己长大的团队工作台</span>
       </h1>
       <p class="hero__sub">
-        独立软件，自带数据层，多端同源，生态可插拔。开箱即可完整使用，不需要任何第三方软件，
-        也不存在「必须先装别的」这一说。
+        独立软件，自带数据层，多端同源，生态可插拔。Web 版在浏览器里直接打开就能用，不需要下载安装，
+        也不需要任何第三方软件，更不存在「必须先装别的」这一说。
       </p>
       <div class="hero__cta">
-        <a class="btn btn--primary" href="#download">下载 iWorkBench</a>
-        <a class="btn" href="#quickstart">三分钟接入</a>
+        <a class="btn btn--primary" href="./iworkbench-console.html" target="_blank" rel="noopener">在浏览器中直接打开 ↗</a>
+        <a class="btn" href="#download">查看各平台版本</a>
       </div>
       <div class="hero__meta">
         <span>零依赖起步</span>
@@ -915,7 +923,7 @@ table.tbl td:first-child{font-family:var(--mono);color:#CFE3FF}
           <b>独立数据层</b><span>工作台自有存储</span>
         </div>
         <div class="fact" role="listitem">
-          <b>Windows · Web · Android</b><span>多端同源视图</span>
+          <b>Windows · macOS · Web · Android</b><span>多端同源视图</span>
         </div>
         <div class="fact" role="listitem">
           <b>workbench/1</b><span>开放契约</span>
@@ -1266,12 +1274,12 @@ table.tbl td:first-child{font-family:var(--mono);color:#CFE3FF}
         <div class="step__head">
           <span class="step__no">01</span>
           <div>
-            <h3>下载控制台</h3>
-            <p>单文件 Web 版控制台，下载后用浏览器打开即可。</p>
+            <h3>打开控制台</h3>
+            <p>单文件 Web 版控制台，在浏览器里直接打开即可，无需下载安装。</p>
           </div>
         </div>
-        <a class="btn" href="./iworkbench-console.html" download>下载 iworkbench-console.html</a>
-        <p class="muted" style="margin-top:10px">或者直接 <a href="./iworkbench-console.html" target="_blank" rel="noopener">在新窗口打开控制台 ↗</a></p>
+        <a class="btn btn--primary" href="./iworkbench-console.html" target="_blank" rel="noopener">在浏览器中直接打开 ↗</a>
+        <p class="muted" style="margin-top:10px">需要离线使用？<a href="./iworkbench-console.html" download>下载单文件 HTML 备用 ↓</a></p>
       </div>
 
       <!-- 02 -->
@@ -1393,21 +1401,72 @@ table.tbl td:first-child{font-family:var(--mono);color:#CFE3FF}
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">Download</span>
-      <h2 class="h2" id="dlTitle">下载 iWorkBench</h2>
-      <p class="lead">当前以 Web 控制台与源码为主要分发形态；桌面端与 Android 端在路线图中。</p>
+      <h2 class="h2" id="dlTitle">获取 iWorkBench</h2>
+      <p class="lead">Web 版无需安装，在浏览器中直接打开即可使用；Windows、macOS、Android 客户端仍在开发中，安装包发布后统一在 GitHub Releases 上架。</p>
     </div>
 
     <div class="dl-grid">
-      <article class="card dl-card reveal">
+      <article class="card dl-card dl-card--web reveal">
         <div class="dl-card__top">
           <div class="dl-card__ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="14" rx="2"/><path d="M2.5 8.5h19"/><path d="M5 6.3h.01M7.4 6.3h.01"/></svg>
           </div>
-          <h3>iWorkBench 控制台<br><span class="muted">单文件 Web 版</span></h3>
+          <h3>iWorkBench Web 版<br><span class="tag tag--brand">推荐 · 免安装</span></h3>
         </div>
-        <div class="dl-card__meta"><span>v0.1.0</span><span>约 16 KB</span><span>即下即用</span></div>
-        <p>纯静态单文件，浏览器直接打开即得控制台，无需安装运行时。</p>
-        <a class="btn btn--primary" href="./iworkbench-console.html" download>下载控制台</a>
+        <div class="dl-card__meta"><span>浏览器直接打开</span><span>无需安装</span><span>可离线</span></div>
+        <p>纯静态单文件控制台。点击即在新标签页打开，不下载、不安装、不依赖任何运行时；需要离线时也可把文件另存到本地。</p>
+        <div class="dl-card__acts">
+          <a class="btn btn--primary" href="./iworkbench-console.html" target="_blank" rel="noopener">在浏览器中直接打开 ↗</a>
+          <a class="dl-card__alt" href="./iworkbench-console.html" download>下载单文件 HTML（备用，可离线）</a>
+        </div>
+      </article>
+
+      <article class="card dl-card dl-card--soon reveal">
+        <div class="dl-card__top">
+          <div class="dl-card__ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.6l7-1v6.4h-7z"/><path d="M12.2 4.4l8.3-1.2v7.8h-8.3z"/><path d="M3.5 12.8h7V19l-7-1z"/><path d="M12.2 12.8h8.3v7.8l-8.3-1.2z"/></svg>
+          </div>
+          <h3>Windows 版<br><span class="tag tag--warn">开发中</span></h3>
+        </div>
+        <div class="dl-card__meta"><span>Windows 桌面客户端</span><span>安装包未发布</span><span>开发中</span></div>
+        <p>原生桌面客户端，与 Web 版同源视图、共用同一套本地数据层。安装包尚未发布，暂不提供下载；发布后会出现在 Releases 页面。</p>
+        <a class="btn" href="https://github.com/AnsonSongzi/iWorkbench/releases" target="_blank" rel="noopener">在 Releases 关注 Windows 版 ↗</a>
+      </article>
+
+      <article class="card dl-card dl-card--soon reveal">
+        <div class="dl-card__top">
+          <div class="dl-card__ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="12.5" rx="1.8"/><path d="M2.5 19.5h19"/><path d="M10 6.8h4"/></svg>
+          </div>
+          <h3>macOS 版<br><span class="tag tag--warn">开发中</span></h3>
+        </div>
+        <div class="dl-card__meta"><span>macOS 桌面客户端</span><span>安装包未发布</span><span>开发中</span></div>
+        <p>macOS 原生客户端，与 Web 版同源视图、共用同一套本地数据层。安装包尚未发布，暂不提供下载；发布后会出现在 Releases 页面。</p>
+        <a class="btn" href="https://github.com/AnsonSongzi/iWorkbench/releases" target="_blank" rel="noopener">在 Releases 关注 macOS 版 ↗</a>
+      </article>
+
+      <article class="card dl-card dl-card--soon reveal">
+        <div class="dl-card__top">
+          <div class="dl-card__ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg>
+          </div>
+          <h3>Android 版 · APK<br><span class="tag tag--warn">开发中</span></h3>
+        </div>
+        <div class="dl-card__meta"><span>Android 移动客户端</span><span>APK 未发布</span><span>开发中</span></div>
+        <p>移动端客户端，连接到同一套 iWorkBench 数据层。APK 尚未发布，暂不提供下载；发布后会出现在 Releases 页面。</p>
+        <a class="btn" href="https://github.com/AnsonSongzi/iWorkbench/releases" target="_blank" rel="noopener">在 Releases 关注 Android 版 ↗</a>
+      </article>
+
+      <article class="card dl-card dl-card--eco reveal">
+        <div class="dl-card__top">
+          <div class="dl-card__ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12" rx="1.8"/><path d="M2.5 20h19"/><path d="M7 9h3M13 9h4"/></svg>
+          </div>
+          <h3>iDeskTodo<br><span class="tag tag--eco">生态成员</span></h3>
+        </div>
+        <div class="dl-card__meta"><span>独立产品</span><span>按 workbench/1 契约对接</span><span>官网直达</span></div>
+        <p>可选的生态成员，与 iWorkBench 通过开放契约联动。iWorkBench 不以它为数据源，也不依赖它运行；其 Windows、macOS、Android 各端版本请前往官网获取。</p>
+        <a class="btn" href="https://ansonsongzi.github.io/idesktodo/" target="_blank" rel="noopener">前往 iDeskTodo 官网 ↗</a>
       </article>
 
       <article class="card dl-card reveal">
@@ -1421,30 +1480,6 @@ table.tbl td:first-child{font-family:var(--mono);color:#CFE3FF}
         <p>完整源码与契约文档，可自行部署或二次开发。</p>
         <a class="btn" href="https://github.com/AnsonSongzi/iWorkbench/archive/refs/heads/main.zip" target="_blank" rel="noopener">下载源码包 ↗</a>
         <p class="muted"><a href="https://github.com/AnsonSongzi/iWorkbench" target="_blank" rel="noopener">查看仓库 AnsonSongzi/iWorkbench ↗</a></p>
-      </article>
-
-      <article class="card dl-card dl-card--eco reveal">
-        <div class="dl-card__top">
-          <div class="dl-card__ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12" rx="1.8"/><path d="M2.5 20h19"/><path d="M7 9h3M13 9h4"/></svg>
-          </div>
-          <h3>iDeskTodo · Windows x64<br><span class="tag tag--eco">生态成员</span></h3>
-        </div>
-        <div class="dl-card__meta"><span>v1.1.0</span><span>25.03 MB</span><span>2026-12-15</span></div>
-        <p>可选安装，iWorkBench 不依赖它运行。需要待办联动时再装。</p>
-        <a class="btn" href="https://github.com/AnsonSongzi/idesktodo/releases/download/v1.1.0/iDeskTodo-Windows-x64.zip" target="_blank" rel="noopener">下载 Windows 版 ↗</a>
-      </article>
-
-      <article class="card dl-card dl-card--eco reveal">
-        <div class="dl-card__top">
-          <div class="dl-card__ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg>
-          </div>
-          <h3>iDeskTodo · Android APK<br><span class="tag tag--eco">生态成员</span></h3>
-        </div>
-        <div class="dl-card__meta"><span>v1.1.0</span><span>0.2 MB</span><span>2026-12-15</span></div>
-        <p>可选安装，iWorkBench 不依赖它运行。手机端待办随手记录。</p>
-        <a class="btn" href="https://github.com/AnsonSongzi/idesktodo/releases/download/v1.1.0/iDeskTodo.apk" target="_blank" rel="noopener">下载 APK ↗</a>
       </article>
 
       <article class="card dl-card reveal">
@@ -1463,8 +1498,9 @@ table.tbl td:first-child{font-family:var(--mono);color:#CFE3FF}
 
     <div class="dl-note">
       <p class="muted">
-        说明：iWorkBench 桌面端与 Android 端仍在路线图中，当前官方分发包为 Web 控制台单文件与源码包；
-        带「生态成员」标签的下载项属于 iDeskTodo，可选安装。
+        说明：Web 版是当前主入口，浏览器直接打开即可使用，无需下载安装；Windows、macOS、Android 安装包仍在开发中，
+        本站不提供占位安装包或假下载直链，发布后统一在 GitHub Releases 上架。
+        带「生态成员」标签的 iDeskTodo 是独立维护的产品，不属于 iWorkBench 本体，请前往其官网获取。
       </p>
       <div class="dl-note__act">
         <a class="btn btn--sm" href="https://github.com/AnsonSongzi/iWorkbench/releases" target="_blank" rel="noopener">全部版本 ↗</a>
@@ -1555,8 +1591,8 @@ curl http://127.0.0.1:8787/api/workbench/manifest</code></pre>
       <div class="phase">
         <span class="phase__dot" aria-hidden="true"></span>
         <span class="tag">下一步</span>
-        <h4>Phase 2 桌面端与 Android 端</h4>
-        <p>同一套数据模型跨端运行，本地存储与视图保持一致。</p>
+        <h4>Phase 2 Windows / macOS / Android 客户端</h4>
+        <p>同一套数据模型跨端运行，本地存储与视图保持一致；三端安装包发布后统一在 GitHub Releases 上架。</p>
       </div>
       <div class="phase">
         <span class="phase__dot" aria-hidden="true"></span>
@@ -1591,8 +1627,8 @@ curl http://127.0.0.1:8787/api/workbench/manifest</code></pre>
         <div class="ans">本地优先，内置本地存储，数据留在你自己的机器上。生态节点的数据由节点自己管理，双方通过契约交换必要信息，<b>不共享数据库</b>。</div>
       </details>
       <details>
-        <summary>下载的 HTML 怎么用？</summary>
-        <div class="ans">用浏览器直接打开就是控制台，无需安装、无需起服务。也可以放到任意静态托管上访问。</div>
+        <summary>Web 版需要安装吗？</summary>
+        <div class="ans">不需要。在浏览器里直接打开就是控制台，无需下载安装、无需起服务；也可以把单文件另存到本地离线使用，或放到任意静态托管上访问。</div>
       </details>
       <details>
         <summary>会不会把数据上云？</summary>
@@ -1600,7 +1636,7 @@ curl http://127.0.0.1:8787/api/workbench/manifest</code></pre>
       </details>
       <details>
         <summary>支持哪些平台？</summary>
-        <div class="ans">当前提供 Web 控制台（任意现代浏览器）与源码；Windows 与 Android 上的 iDeskTodo 属于生态伙伴。iWorkBench 自己的桌面端与 Android 端在路线图 Phase 2。</div>
+        <div class="ans">当前主入口是 <b>Web 版</b>（任意现代浏览器直接打开即可，无需安装），另有源码包可自行部署；Windows、macOS、Android 客户端仍在开发中，安装包发布后会出现在 GitHub Releases。iDeskTodo 是可选的生态成员、独立产品，其各平台版本请前往 <a href="https://ansonsongzi.github.io/idesktodo/" target="_blank" rel="noopener">iDeskTodo 官网 ↗</a> 获取。</div>
       </details>
     </div>
   </div>

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://raw.githubusercontent.com/AnsonSongzi/iWorkbench/main/config.sample.json",
+  "name": "iWorkbench",
+  "version": "0.1.0",
+  "apiVersion": "workbench/1",
+  "dataSources": [
+    {
+      "id": "idesktodo-local",
+      "type": "idesktodo",
+      "name": "iDeskTodo 桌面端（本机）",
+      "enabled": true,
+      "baseUrl": "http://127.0.0.1:8787",
+      "channel": "auto",
+      "channelPriority": ["file", "rest"],
+      "filePath": "%APPDATA%\\MarvisTodoMemo\\todos.json",
+      "options": {
+        "pollIntervalMs": 5000,
+        "writeBack": true,
+        "backupKeep": 10,
+        "conflictPolicy": "last-write-wins-by-updated_at"
+      }
+    },
+    {
+      "id": "idesktodo-lan",
+      "type": "idesktodo",
+      "name": "iDeskTodo 桌面端（局域网）",
+      "enabled": false,
+      "baseUrl": "http://192.168.1.100:8787",
+      "channel": "rest",
+      "note": "需在 iDeskTodo 设置中开启「允许手机访问（同一 Wi-Fi）」"
+    }
+  ],
+  "plugins": [
+    { "id": "com.workbench.idesktodo-adapter", "slot": "data", "enabled": true },
+    { "id": "com.workbench.github-push", "slot": "action", "enabled": true },
+    { "id": "com.workbench.todo-to-commit", "slot": "action", "enabled": false },
+    { "id": "com.workbench.list-view", "slot": "view", "enabled": true },
+    { "id": "com.workbench.kanban-view", "slot": "view", "enabled": false },
+    { "id": "com.workbench.activity-log", "slot": "sidebar", "enabled": true }
+  ],
+  "github": {
+    "enabled": true,
+    "owner": "AnsonSongzi",
+    "repo": "idesktodo",
+    "branch": "main",
+    "proxy": "",
+    "commitLang": "zh",
+    "commitTemplate": "更新：{{module}} - {{summary}}",
+    "verifyAfterPush": true,
+    "snapshotDir": "docs/todos"
+  }
+}

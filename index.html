@@ -1,391 +1,2031 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>iWorkbench · iDeskTodo 对接配置</title>
+<title>iWorkBench · 独立、可插拔、本地优先的团队工作台</title>
+<meta name="description" content="iWorkBench 是独立、可插拔、本地优先的团队工作台：自带独立数据层与本地存储，打开即用，不依赖任何第三方软件；生态节点通过 workbench/1 开放契约可选接入，属于增强项而非前置条件。">
+<meta name="theme-color" content="#0A0E15">
+<meta name="author" content="iWorkBench">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16.png">
+<link rel="alternate icon" href="./assets/favicon.ico">
+<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<meta property="og:title" content="iWorkBench · 独立、可插拔、本地优先的团队工作台">
+<meta property="og:description" content="独立软件 + 自带数据层 + 生态可选。iWorkBench 不依赖任何第三方软件即可完整运行，iDeskTodo 仅是可选生态节点。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ansonsongzi.github.io/iWorkbench/">
+<meta property="og:image" content="https://ansonsongzi.github.io/iWorkbench/assets/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="iWorkBench · 独立、可插拔、本地优先的团队工作台">
+<meta name="twitter:description" content="独立软件 + 自带数据层 + 生态可选。iDeskTodo 仅是可选生态节点，不是数据源。">
+<meta name="twitter:image" content="https://ansonsongzi.github.io/iWorkbench/assets/og-cover.png">
 <style>
-  :root{
-    --bg:#0b0f16; --panel:rgba(22,28,40,.72); --line:rgba(255,255,255,.09);
-    --text:#e8eefc; --sub:#8b98b3; --accent:#4f8cff; --ok:#35d39a; --warn:#ffb020; --err:#ff5d6c;
-    --radius:16px;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;height:100%}
-  body{
-    background:
-      radial-gradient(1200px 600px at 12% -10%, rgba(79,140,255,.20), transparent 60%),
-      radial-gradient(900px 500px at 90% 0%, rgba(53,211,154,.12), transparent 55%),
-      var(--bg);
-    color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
-    padding:28px 20px 64px;
-  }
-  .wrap{max-width:1080px;margin:0 auto}
-  header{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
-  .logo{
-    width:42px;height:42px;border-radius:12px;flex:0 0 auto;
-    background:linear-gradient(135deg,#4f8cff,#35d39a);
-    display:grid;place-items:center;font-weight:800;font-size:18px;color:#08111f;
-  }
-  h1{font-size:20px;margin:0;letter-spacing:.4px}
-  header .sub{color:var(--sub);font-size:13px;margin-top:3px}
-  .badge{
-    margin-left:auto;font-size:12px;padding:6px 12px;border-radius:999px;
-    border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--sub);
-    display:flex;align-items:center;gap:7px;
-  }
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--sub)}
-  .dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
-  .dot.err{background:var(--err);box-shadow:0 0 10px var(--err)}
+/* ==========================================================================
+   iWorkBench 官网 v1.0 — 单文件样式表
+   1. 设计变量   2. 基础重置   3. 通用布局   4. 按钮与表单
+   5. 导航       6. Hero     7. 定位声明   8. 核心能力
+   9. 品牌区块   10. 架构图   11. 生态链   12. 快捷对接
+   13. 下载      14. 契约文档  15. 路线图   16. FAQ      17. 页脚
+   18. 动效与响应式
+   ========================================================================== */
 
-  .card{
-    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-    padding:20px;backdrop-filter:blur(14px);margin-bottom:16px;
-  }
-  .card h2{font-size:14px;margin:0 0 14px;color:var(--sub);font-weight:600;letter-spacing:.6px}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  input[type=text]{
-    flex:1 1 300px;min-width:220px;padding:12px 14px;border-radius:11px;
-    border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--text);
-    font-size:14px;font-family:inherit;outline:none;transition:.18s;
-  }
-  input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,140,255,.16)}
-  button{
-    padding:12px 18px;border-radius:11px;border:1px solid var(--line);cursor:pointer;
-    background:rgba(255,255,255,.06);color:var(--text);font-size:14px;font-family:inherit;
-    transition:.18s;white-space:nowrap;
-  }
-  button:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
-  button:active{transform:translateY(0)}
-  button.primary{background:linear-gradient(135deg,#4f8cff,#3a6fe0);border-color:transparent;font-weight:600}
-  button.primary:hover{filter:brightness(1.08)}
-  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
-  .hint{color:var(--sub);font-size:12px;margin-top:10px;line-height:1.7}
+/* ---------- 1. 设计变量 ---------- */
+:root{
+  --brand:#4F9DFF; --brand-2:#7C5CFF;
+  --brand-soft:rgba(79,157,255,.14); --brand-line:rgba(79,157,255,.34);
+  --bg:#0A0E15; --bg-2:#0E131C; --panel:#131A24; --panel-2:#172030;
+  --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.14);
+  --text:#EAF0F7; --text-2:#A7B4C4; --text-3:#7B8899;
+  --ok:#5FD08A; --warn:#FF9448; --eco:#32A453;
+  --radius:18px; --max:1120px;
+  --font:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+  --shadow:0 24px 60px -28px rgba(0,0,0,.85);
+}
 
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:4px}
-  .kv{background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
-  .kv .k{font-size:11px;color:var(--sub);letter-spacing:.5px;margin-bottom:6px}
-  .kv .v{font-size:15px;font-weight:600;word-break:break-all}
-  .caps{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-  .cap{
-    font-size:12px;padding:6px 11px;border-radius:8px;border:1px solid var(--line);
-    background:rgba(53,211,154,.10);color:var(--ok);
-  }
-  .cap.off{background:rgba(255,255,255,.03);color:var(--sub);text-decoration:line-through}
+/* ---------- 2. 基础重置 ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:var(--font);font-size:16px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+img{max-width:100%;display:block}
+a{color:var(--brand);text-decoration:none}
+a:hover{color:#8DBBFF}
+h1,h2,h3,h4{margin:0;line-height:1.2;letter-spacing:-.02em}
+p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
+code,pre,kbd{font-family:var(--mono);font-size:13px}
+::selection{background:rgba(124,92,255,.35);color:#fff}
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:6px}
+.sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
 
-  .todos{display:flex;flex-direction:column;gap:9px;max-height:430px;overflow:auto}
-  .todo{
-    display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border-radius:12px;
-    background:rgba(0,0,0,.22);border:1px solid var(--line);
-  }
-  .todo.done{opacity:.5}
-  .todo .t{flex:1;min-width:0}
-  .todo .title{font-size:14px;margin-bottom:5px;line-height:1.5;word-break:break-word}
-  .todo.done .title{text-decoration:line-through}
-  .todo .meta{font-size:12px;color:var(--sub);display:flex;gap:12px;flex-wrap:wrap}
-  .pri{
-    font-size:11px;padding:3px 9px;border-radius:6px;font-weight:600;flex:0 0 auto;margin-top:1px;
-  }
-  .pri.urgent{background:rgba(255,93,108,.16);color:#ff8a95}
-  .pri.high{background:rgba(255,176,32,.16);color:#ffc861}
-  .pri.normal{background:rgba(79,140,255,.16);color:#8ab4ff}
-  .pri.low{background:rgba(255,255,255,.07);color:var(--sub)}
+/* ---------- 3. 通用布局 ---------- */
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 24px}
+.sec{position:relative;padding:96px 0}
+.sec--tight{padding:72px 0}
+.sec-head{max-width:760px;margin-bottom:44px}
+.sec-head--center{margin-left:auto;margin-right:auto;text-align:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--brand);margin-bottom:14px;
+}
+.eyebrow::before{
+  content:"";width:6px;height:6px;border-radius:50%;
+  background:var(--brand);box-shadow:0 0 12px var(--brand);
+}
+.h2{font-size:clamp(26px,3.4vw,36px);font-weight:750;letter-spacing:-.03em}
+.h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.lead{margin-top:14px;color:var(--text-2);font-size:16px}
+.muted{color:var(--text-3);font-size:13.5px}
+.grad-text{
+  background:linear-gradient(120deg,var(--brand),var(--brand-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hr-line{height:1px;background:linear-gradient(90deg,transparent,var(--line-strong),transparent);border:0;margin:0}
 
-  details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
-  summary{cursor:pointer;color:var(--sub);font-size:13px;user-select:none}
-  pre{
-    margin:12px 0 0;padding:14px;border-radius:11px;background:rgba(0,0,0,.4);
-    border:1px solid var(--line);font-size:12px;line-height:1.65;overflow:auto;max-height:340px;
-    font-family:Consolas,"Cascadia Code",monospace;color:#b9c8e4;
+/* 通用卡片 */
+.card{
+  position:relative;background:linear-gradient(180deg,var(--panel),var(--bg-2));
+  border:1px solid var(--line);border-radius:var(--radius);padding:26px;
+  transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease;
+}
+.card:hover{transform:translateY(-4px);border-color:var(--brand-line);box-shadow:var(--shadow)}
+.card__icon{
+  width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  background:var(--brand-soft);border:1px solid var(--brand-line);
+  color:var(--brand);margin-bottom:16px;
+}
+.card__icon svg{width:20px;height:20px}
+.card p{margin-top:10px;color:var(--text-2);font-size:14.5px}
+.card--flat:hover{transform:none}
+.grid{display:grid;gap:18px}
+.grid--3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid--2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid--4{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+/* 标签 */
+.tag{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:600;
+  letter-spacing:.02em;border:1px solid var(--line-strong);color:var(--text-2);
+  background:rgba(255,255,255,.03);white-space:nowrap;
+}
+.tag--brand{border-color:var(--brand-line);color:#9FC6FF;background:var(--brand-soft)}
+.tag--eco{border-color:rgba(50,164,83,.45);color:#7EDDA4;background:rgba(50,164,83,.12)}
+.tag--ok{border-color:rgba(95,208,138,.4);color:#8EE9B0;background:rgba(95,208,138,.1)}
+.tag--warn{border-color:rgba(255,148,72,.4);color:#FFB37D;background:rgba(255,148,72,.1)}
+
+/* ---------- 4. 按钮与表单 ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 20px;border-radius:12px;border:1px solid var(--line-strong);
+  background:rgba(255,255,255,.04);color:var(--text);
+  font-size:14px;font-weight:650;letter-spacing:.01em;
+  transition:transform .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease;
+  text-decoration:none;white-space:nowrap;
+}
+.btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.08);border-color:var(--brand-line)}
+.btn:active{transform:translateY(0)}
+.btn--primary{
+  background:linear-gradient(120deg,var(--brand),var(--brand-2));
+  border-color:transparent;color:#080B11;
+  box-shadow:0 10px 26px -12px rgba(79,157,255,.9);
+}
+.btn--primary:hover{background:linear-gradient(120deg,#66ACFF,#8E72FF);color:#080B11;border-color:transparent}
+.btn--ghost{background:transparent}
+.btn--sm{padding:8px 14px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+
+/* ---------- 5. 顶部导航 ---------- */
+.nav{
+  position:sticky;top:0;z-index:90;
+  background:rgba(10,14,21,.55);
+  border-bottom:1px solid transparent;
+  transition:background .3s ease,border-color .3s ease,backdrop-filter .3s ease;
+}
+.nav.is-scrolled{
+  background:rgba(10,14,21,.82);
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  border-bottom-color:var(--line);
+}
+.nav__inner{display:flex;align-items:center;gap:26px;height:66px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);flex-shrink:0}
+.brand:hover{color:var(--text)}
+.brand__name{font-weight:700;letter-spacing:-.3px;font-size:17px}
+.brand__sub{
+  font-size:10px;letter-spacing:.16em;color:var(--text-3);
+  border-left:1px solid var(--line-strong);padding-left:9px;margin-left:2px;
+  text-transform:uppercase;
+}
+.logo{display:block;flex-shrink:0}
+.nav__links{display:flex;align-items:center;gap:4px;margin-left:auto}
+.nav__link{
+  padding:8px 12px;border-radius:9px;font-size:14px;font-weight:550;
+  color:var(--text-2);transition:color .2s ease,background .2s ease;
+}
+.nav__link:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.nav__cta{margin-left:10px}
+.nav__toggle{
+  display:none;margin-left:auto;width:42px;height:42px;border-radius:11px;
+  border:1px solid var(--line-strong);background:rgba(255,255,255,.04);
+  place-items:center;
+}
+.nav__toggle span{display:block;width:17px;height:1.6px;background:var(--text);border-radius:2px;transition:transform .25s ease,opacity .25s ease}
+.nav__toggle span+span{margin-top:4.5px}
+.nav__toggle[aria-expanded="true"] span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.nav__toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
+.nav__toggle[aria-expanded="true"] span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.nav__drawer{
+  display:none;border-top:1px solid var(--line);
+  background:rgba(12,17,25,.97);padding:14px 24px 22px;
+}
+.nav__drawer.is-open{display:block}
+.nav__drawer a{
+  display:block;padding:11px 6px;color:var(--text-2);font-size:15px;
+  border-bottom:1px solid var(--line);
+}
+.nav__drawer a:last-of-type{border-bottom:0}
+.nav__drawer .btn{width:100%;margin-top:12px}
+
+/* ---------- 6. Hero ---------- */
+.hero{position:relative;padding:78px 0 84px;overflow:hidden}
+.hero::before{
+  content:"";position:absolute;inset:-30% -10% auto -10%;height:760px;pointer-events:none;
+  background:
+    radial-gradient(46% 52% at 22% 26%,rgba(79,157,255,.24),transparent 70%),
+    radial-gradient(42% 48% at 76% 12%,rgba(124,92,255,.22),transparent 72%);
+  filter:blur(6px);
+}
+.hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(70% 60% at 50% 30%,#000 20%,transparent 78%);
+  -webkit-mask-image:radial-gradient(70% 60% at 50% 30%,#000 20%,transparent 78%);
+}
+.hero__grid{
+  position:relative;z-index:2;display:grid;
+  grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);
+  gap:56px;align-items:center;
+}
+.badge{
+  display:inline-flex;align-items:center;gap:9px;flex-wrap:wrap;
+  padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:600;
+  color:#BBD4F5;background:rgba(79,157,255,.1);
+  border:1px solid var(--brand-line);
+}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.hero h1{
+  margin-top:22px;font-size:clamp(38px,5.4vw,60px);font-weight:800;letter-spacing:-.045em;
+  line-height:1.06;
+}
+.hero h1 .brand-line{display:block}
+.hero h1 .l2{font-size:.62em;font-weight:750;letter-spacing:-.03em;margin-top:10px;color:var(--text)}
+.hero__sub{margin-top:22px;max-width:520px;color:var(--text-2);font-size:16.5px;line-height:1.75}
+.hero__cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.hero__meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;font-size:12.5px;color:var(--text-3)}
+.hero__meta span{display:inline-flex;align-items:center;gap:6px}
+.hero__meta span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--brand);opacity:.9}
+
+/* 三事实指标 */
+.facts{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;
+  margin-top:34px;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  background:var(--line);
+}
+.fact{background:rgba(19,26,36,.72);padding:14px 16px}
+.fact b{display:block;font-size:14px;font-weight:700;color:var(--text)}
+.fact span{font-size:12px;color:var(--text-3);letter-spacing:.02em}
+
+/* Hero 右侧：纯 CSS 工作台示意图 */
+.mock{
+  position:relative;border-radius:16px;overflow:hidden;
+  border:1px solid var(--line-strong);
+  background:linear-gradient(165deg,#151D29,#0C121B 60%,#0A0E15);
+  box-shadow:0 40px 90px -40px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.06);
+  transform:perspective(1400px) rotateY(-6deg) rotateX(3deg);
+  transition:transform .5s ease;
+}
+.mock:hover{transform:perspective(1400px) rotateY(-2deg) rotateX(1deg)}
+.mock__bar{
+  display:flex;align-items:center;gap:6px;padding:10px 12px;
+  border-bottom:1px solid var(--line);background:rgba(255,255,255,.025);
+}
+.mock__bar i{width:9px;height:9px;border-radius:50%;background:#2C3644;display:block}
+.mock__bar i:nth-child(1){background:#FF5F57;opacity:.85}
+.mock__bar i:nth-child(2){background:#FEBC2E;opacity:.85}
+.mock__bar i:nth-child(3){background:#5FD08A;opacity:.85}
+.mock__title{
+  margin-left:10px;font-size:11px;color:var(--text-3);font-family:var(--mono);
+  letter-spacing:.02em;
+}
+.mock__body{display:grid;grid-template-columns:96px minmax(0,1fr);min-height:322px}
+.mock__side{
+  border-right:1px solid var(--line);padding:14px 10px;background:rgba(255,255,255,.014);
+}
+.mock__side .s-item{
+  display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:8px;
+  font-size:10.5px;color:var(--text-3);margin-bottom:4px;white-space:nowrap;
+}
+.mock__side .s-item::before{
+  content:"";width:11px;height:11px;border-radius:3.5px;background:rgba(255,255,255,.12);
+  flex-shrink:0;
+}
+.mock__side .s-item.is-active{
+  background:var(--brand-soft);color:#BFD8FF;border:1px solid var(--brand-line);
+  padding:6px 7px;
+}
+.mock__side .s-item.is-active::before{background:linear-gradient(120deg,var(--brand),var(--brand-2))}
+.mock__main{padding:14px;display:flex;flex-direction:column;gap:11px}
+.mock__row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.kpi{
+  border:1px solid var(--line);border-radius:10px;padding:9px 10px;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+}
+.kpi em{
+  display:block;font-style:normal;font-size:9px;color:var(--text-3);
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px;
+}
+.kpi b{font-size:15px;font-weight:750;letter-spacing:-.02em}
+.kpi b i{font-style:normal;font-size:9px;color:var(--ok);margin-left:4px;font-weight:600}
+.kpi--accent{border-color:var(--brand-line);background:linear-gradient(180deg,rgba(79,157,255,.16),rgba(79,157,255,.04))}
+.mock__panel{
+  flex:1;border:1px solid var(--line);border-radius:10px;padding:11px;
+  background:rgba(255,255,255,.017);display:flex;flex-direction:column;gap:9px;
+}
+.mock__panel-h{display:flex;align-items:center;justify-content:space-between}
+.mock__panel-h span{font-size:9.5px;color:var(--text-3);letter-spacing:.08em;text-transform:uppercase}
+.mock__panel-h u{
+  text-decoration:none;font-size:9px;color:#9FC6FF;border:1px solid var(--brand-line);
+  border-radius:999px;padding:1.5px 7px;
+}
+.mock__tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.tile{
+  height:46px;border-radius:8px;border:1px solid var(--line);
+  background:linear-gradient(150deg,rgba(255,255,255,.055),rgba(255,255,255,.01));
+  display:grid;place-items:center;color:#4A5768;
+}
+.tile svg{width:15px;height:15px}
+.tile--hl{
+  border-color:var(--brand-line);
+  background:linear-gradient(150deg,rgba(79,157,255,.22),rgba(124,92,255,.1));
+  color:#A9C8FF;
+}
+.mock__foot{display:flex;align-items:center;gap:8px;font-size:9.5px;color:var(--text-3)}
+.mock__foot .pill{
+  display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(255,255,255,.03);
+}
+.mock__foot .pill.eco{
+  border-color:rgba(50,164,83,.5);color:#8EE9B0;background:rgba(50,164,83,.14);
+}
+.mock__foot .pill.eco i{
+  width:5px;height:5px;border-radius:50%;background:var(--eco);
+  box-shadow:0 0 8px var(--eco);font-style:normal;display:block;
+}
+.mock__online{
+  position:absolute;right:12px;bottom:10px;display:inline-flex;align-items:center;gap:6px;
+  font-size:9.5px;color:#8EE9B0;padding:3px 9px;border-radius:999px;
+  background:rgba(50,164,83,.16);border:1px solid rgba(50,164,83,.45);
+  backdrop-filter:blur(6px);
+}
+.mock__online i{
+  width:5px;height:5px;border-radius:50%;background:var(--eco);
+  box-shadow:0 0 8px var(--eco);animation:pulse 2.4s ease-in-out infinite;
+}
+
+/* ---------- 7. 定位声明 ---------- */
+.declare{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg-2)}
+.declare__head{max-width:820px}
+.statement{
+  margin-top:18px;padding:22px 24px;border-radius:var(--radius);
+  border:1px solid var(--brand-line);
+  background:linear-gradient(120deg,rgba(79,157,255,.12),rgba(124,92,255,.06) 60%,transparent);
+}
+.statement p{font-size:15.5px;color:#D6E3F5;line-height:1.8}
+.statement strong{color:#fff}
+.depflow{
+  margin-top:34px;display:flex;align-items:center;justify-content:center;
+  gap:16px;flex-wrap:wrap;padding:26px 18px;border-radius:var(--radius);
+  border:1px dashed var(--line-strong);background:rgba(255,255,255,.016);
+}
+.depnode{
+  display:flex;align-items:center;gap:10px;padding:11px 18px;border-radius:12px;
+  border:1px solid var(--brand-line);background:linear-gradient(120deg,rgba(79,157,255,.18),rgba(124,92,255,.1));
+  font-weight:700;font-size:14.5px;
+}
+.depnode--eco{
+  border-color:rgba(50,164,83,.45);
+  background:linear-gradient(120deg,rgba(50,164,83,.18),rgba(50,164,83,.06));
+}
+.depnode small{font-weight:500;color:var(--text-2);font-size:11.5px}
+.deplink{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  min-width:150px;color:var(--text-3);font-size:11px;letter-spacing:.02em;
+}
+.deplink__line{
+  position:relative;width:100%;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--brand),var(--brand-2));
+}
+.deplink__line::before,.deplink__line::after{
+  content:"";position:absolute;top:-3px;width:7px;height:7px;border-radius:50%;
+  background:var(--brand);box-shadow:0 0 10px var(--brand);
+}
+.deplink__line::before{left:-1px}
+.deplink__line::after{right:-1px;background:var(--brand-2);box-shadow:0 0 10px var(--brand-2)}
+.deplink b{font-family:var(--mono);font-size:10.5px;color:#9FC6FF;font-weight:600}
+
+/* ---------- 8. 核心能力 ---------- */
+.cap-card h3{font-size:16.5px}
+.cap-card .num{
+  position:absolute;top:20px;right:22px;font-family:var(--mono);font-size:11px;
+  color:var(--text-3);letter-spacing:.06em;
+}
+
+/* ---------- 9. 品牌区块 ---------- */
+.brandsec__grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:center}
+.logoshow{
+  position:relative;display:grid;place-items:center;padding:38px;
+  border-radius:24px;border:1px solid var(--line-strong);
+  background:
+    radial-gradient(70% 70% at 50% 30%,rgba(79,157,255,.18),transparent 70%),
+    linear-gradient(170deg,#141C27,#0B1119);
+  overflow:hidden;
+}
+.logoshow::after{
+  content:"";position:absolute;inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:18px 18px;opacity:.5;
+}
+.logoshow img{
+  position:relative;z-index:2;width:min(268px,78%);border-radius:26%;
+  box-shadow:0 28px 60px -22px rgba(79,157,255,.55),0 0 0 1px rgba(255,255,255,.08);
+}
+.spec-list{margin-top:20px;display:grid;gap:11px}
+.spec-list li{display:flex;gap:11px;font-size:14.5px;color:var(--text-2);line-height:1.7}
+.spec-list li b{color:var(--text);font-weight:650}
+.spec-list .k{
+  flex-shrink:0;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;
+  background:var(--brand-soft);border:1px solid var(--brand-line);color:#9FC6FF;
+  font-size:11px;font-family:var(--mono);margin-top:2px;
+}
+.brand-dl{
+  margin-top:26px;display:flex;flex-wrap:wrap;align-items:center;gap:14px;
+  padding:18px 20px;border-radius:14px;border:1px solid var(--line);
+  background:rgba(255,255,255,.022);
+}
+.brand-dl .muted{flex:1;min-width:220px}
+
+/* ---------- 10. 架构图 ---------- */
+.arch{
+  display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:26px;align-items:stretch;
+}
+.arch__stack{display:flex;flex-direction:column;gap:12px}
+.layer{
+  position:relative;border-radius:14px;border:1px solid var(--line);
+  background:linear-gradient(120deg,var(--panel),var(--bg-2));
+  padding:16px 20px;display:flex;align-items:center;gap:14px;
+  transition:border-color .25s ease,transform .25s ease;
+}
+.layer:hover{transform:translateX(3px);border-color:var(--line-strong)}
+.layer__idx{
+  font-family:var(--mono);font-size:11px;color:var(--text-3);
+  border:1px solid var(--line);border-radius:6px;padding:2px 7px;flex-shrink:0;
+}
+.layer__body b{display:block;font-size:14.5px;font-weight:700}
+.layer__body span{font-size:12.5px;color:var(--text-3)}
+.layer--data{
+  border-color:var(--brand-line);
+  background:linear-gradient(120deg,rgba(79,157,255,.16),rgba(124,92,255,.1) 70%,rgba(255,255,255,.02));
+  box-shadow:0 0 0 1px rgba(79,157,255,.14),0 18px 40px -26px rgba(79,157,255,.8);
+}
+.layer--data .layer__idx{color:#9FC6FF;border-color:var(--brand-line)}
+.layer--data .layer__body b{color:#fff}
+.layer--data .layer__body span{color:#B9CEEA}
+.arch__plugs{
+  display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:14px;
+  border:1px dashed var(--line-strong);background:rgba(255,255,255,.015);
+}
+.arch__plugs > p{
+  font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);
+}
+.plug{
+  display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:10px;
+  border:1px solid var(--line);background:rgba(19,26,36,.9);font-size:13px;
+}
+.plug i{
+  width:7px;height:7px;border-radius:50%;background:var(--brand);
+  box-shadow:0 0 8px var(--brand);flex-shrink:0;font-style:normal;
+}
+.plug--eco{border-color:rgba(50,164,83,.4)}
+.plug--eco i{background:var(--eco);box-shadow:0 0 8px var(--eco)}
+.plug--ghost{border-style:dashed;color:var(--text-3);background:transparent}
+.plug--ghost i{background:var(--text-3);box-shadow:none}
+.plug small{margin-left:auto;font-size:10.5px;color:var(--text-3)}
+.arch__note{margin-top:16px;font-size:12.5px;color:var(--text-3);display:flex;gap:8px;align-items:flex-start}
+.arch__note::before{content:"※";color:var(--brand)}
+
+/* ---------- 11. 生态链 ---------- */
+.eco{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg-2)}
+.eco__diagram{
+  display:grid;grid-template-columns:1fr 190px 1fr;align-items:center;gap:18px;
+  margin-bottom:36px;
+}
+.eco-node{
+  border-radius:16px;padding:22px;border:1px solid var(--brand-line);
+  background:linear-gradient(140deg,rgba(79,157,255,.16),rgba(124,92,255,.06));
+}
+.eco-node--peer{
+  border-color:rgba(50,164,83,.42);
+  background:linear-gradient(140deg,rgba(50,164,83,.14),rgba(50,164,83,.03));
+}
+.eco-node h3{display:flex;align-items:center;gap:9px;font-size:16px}
+.eco-node h3 em{
+  font-style:normal;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text-3);border:1px solid var(--line-strong);border-radius:5px;padding:1px 6px;
+}
+.eco-node p{margin-top:9px;font-size:13px;color:var(--text-2);line-height:1.7}
+.eco__link{
+  display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;
+}
+.eco__link .duo{
+  position:relative;width:100%;height:2px;
+  background:linear-gradient(90deg,var(--brand),var(--eco));
+}
+.eco__link .duo::before,.eco__link .duo::after{
+  content:"";position:absolute;top:-3px;width:7px;height:7px;border-radius:50%;
+}
+.eco__link .duo::before{left:0;background:var(--brand);box-shadow:0 0 10px var(--brand)}
+.eco__link .duo::after{right:0;background:var(--eco);box-shadow:0 0 10px var(--eco)}
+.eco__link b{
+  font-family:var(--mono);font-size:11px;color:#BBD4F5;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line-strong);background:rgba(10,14,21,.85);
+}
+.eco__link span{font-size:10.5px;color:var(--text-3);text-align:center;line-height:1.5}
+.eco-col h4{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:14px}
+.eco-col li{
+  display:flex;gap:10px;font-size:14px;color:var(--text-2);padding:9px 0;
+  border-bottom:1px solid var(--line);
+}
+.eco-col li:last-child{border-bottom:0}
+.eco-col li::before{content:"·";color:var(--brand);font-weight:800}
+.eco-col--peer li::before{color:var(--eco)}
+.eco-col code{font-size:12px;color:#9FC6FF;background:rgba(79,157,255,.1);padding:1px 5px;border-radius:5px}
+.eco__foot{
+  margin-top:26px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+  padding-top:22px;border-top:1px solid var(--line);
+}
+.eco__foot .muted{flex:1;min-width:240px}
+
+/* ---------- 12. 快捷对接 ---------- */
+.qs__steps{display:grid;gap:26px}
+.step{
+  border:1px solid var(--line);border-radius:var(--radius);padding:24px;
+  background:linear-gradient(180deg,var(--panel),var(--bg-2));
+}
+.step__head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.step__no{
+  font-family:var(--mono);font-size:12px;font-weight:700;color:#0A0E15;
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;
+  background:linear-gradient(120deg,var(--brand),var(--brand-2));
+}
+.step__head h3{font-size:16.5px}
+.step__head p{font-size:12.5px;color:var(--text-3);margin-top:3px}
+
+/* 表单 */
+.form{display:grid;gap:16px}
+.field{display:grid;gap:7px}
+.field > label{font-size:13px;font-weight:600;color:var(--text-2)}
+.input{
+  width:100%;padding:11px 14px;border-radius:11px;font-family:var(--mono);font-size:13.5px;
+  color:var(--text);background:#0B1119;border:1px solid var(--line-strong);
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+.input:hover{border-color:rgba(255,255,255,.22)}
+.input:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px rgba(79,157,255,.18)}
+.input[aria-invalid="true"]{border-color:var(--warn);box-shadow:0 0 0 3px rgba(255,148,72,.14)}
+.field__hint{font-size:12px;color:var(--text-3)}
+.field__hint.is-error{color:var(--warn)}
+.check{
+  display:flex;align-items:flex-start;gap:11px;padding:12px 14px;border-radius:11px;
+  border:1px solid var(--line);background:rgba(255,255,255,.018);cursor:pointer;
+  transition:border-color .2s ease,background .2s ease;
+}
+.check:hover{border-color:var(--line-strong);background:rgba(255,255,255,.035)}
+.check input{
+  appearance:none;-webkit-appearance:none;width:18px;height:18px;border-radius:5px;
+  border:1px solid var(--line-strong);background:#0B1119;flex-shrink:0;margin:2px 0 0;
+  display:grid;place-items:center;cursor:pointer;transition:background .2s ease,border-color .2s ease;
+}
+.check input::after{
+  content:"";width:9px;height:5px;border-left:2px solid #080B11;border-bottom:2px solid #080B11;
+  transform:rotate(-45deg) scale(0);transition:transform .16s ease;margin-top:-2px;
+}
+.check input:checked{background:linear-gradient(120deg,var(--brand),var(--brand-2));border-color:transparent}
+.check input:checked::after{transform:rotate(-45deg) scale(1)}
+.check__text b{display:block;font-size:13.5px;font-weight:650}
+.check__text span{font-size:12px;color:var(--text-3);line-height:1.55}
+
+/* 代码块 */
+.code{
+  border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:#080C13;
+}
+.code__head{
+  display:flex;align-items:center;gap:10px;padding:8px 12px;
+  border-bottom:1px solid var(--line);background:rgba(255,255,255,.028);
+}
+.code__head .lang{
+  font-family:var(--mono);font-size:11px;color:var(--text-3);letter-spacing:.06em;
+  text-transform:uppercase;
+}
+.code__head .cp{margin-left:auto;display:flex;align-items:center;gap:7px}
+.code pre{
+  margin:0;padding:14px 16px;overflow:auto;max-height:420px;
+  font-size:12.5px;line-height:1.72;color:#C7D4E4;tab-size:2;
+}
+.code pre code{white-space:pre;display:block}
+.code .k{color:#8FB8FF}
+.code .s{color:#A5E8B8}
+.code .n{color:#FFB37D}
+.code .p{color:#8B98A9}
+.btn--copy{
+  padding:5px 11px;font-size:11.5px;border-radius:7px;font-weight:600;
+  border:1px solid var(--line-strong);background:rgba(255,255,255,.05);
+  transition:background .2s ease,color .2s ease,border-color .2s ease;
+}
+.btn--copy:hover{background:rgba(79,157,255,.16);border-color:var(--brand-line);color:#CFE3FF}
+.btn--copy.is-done{border-color:rgba(95,208,138,.55);color:#8EE9B0;background:rgba(95,208,138,.12)}
+.btn--copy.is-fail{border-color:rgba(255,148,72,.55);color:#FFB37D;background:rgba(255,148,72,.12)}
+.qs__out{display:grid;gap:14px;margin-top:18px}
+.qs__actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.qs__note{
+  display:flex;gap:9px;align-items:flex-start;font-size:12px;color:var(--text-3);
+  padding:10px 13px;border-radius:10px;background:rgba(255,255,255,.022);
+  border:1px dashed var(--line-strong);
+}
+.qs__note::before{content:"i";font-family:var(--mono);font-weight:700;color:var(--brand);flex-shrink:0}
+.status{
+  display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:11px;
+  font-size:12.8px;line-height:1.6;border:1px solid var(--line);
+  background:rgba(255,255,255,.022);color:var(--text-2);
+  min-height:0;
+}
+.status:empty{display:none}
+.status__dot{
+  width:8px;height:8px;border-radius:50%;background:var(--text-3);flex-shrink:0;margin-top:6px;
+}
+.status.is-ok{border-color:rgba(95,208,138,.42);background:rgba(95,208,138,.1);color:#B7EFCB}
+.status.is-ok .status__dot{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.status.is-err{border-color:rgba(255,148,72,.42);background:rgba(255,148,72,.09);color:#FFCFAC}
+.status.is-err .status__dot{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.status.is-busy .status__dot{background:var(--brand);box-shadow:0 0 10px var(--brand);animation:pulse 1.2s ease-in-out infinite}
+.status b{color:#fff;font-weight:650}
+.status code{color:#CFE3FF;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:5px}
+
+/* 部署三选一 */
+.deploy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.deploy .card{padding:20px}
+.deploy h4{font-size:14.5px;display:flex;align-items:center;gap:8px}
+.deploy h4 .tag{font-size:10px;padding:2px 7px}
+.deploy p{font-size:12.5px;color:var(--text-3);margin:8px 0 12px;line-height:1.6}
+.mini-code{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;
+  background:#080C13;border:1px solid var(--line);font-family:var(--mono);
+  font-size:11px;color:#A9B8CA;overflow:hidden;
+}
+.mini-code span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.mini-code__note{font-size:11.5px;color:var(--text-3);margin-top:8px;font-family:var(--mono)}
+.mini-code__note code{color:#9FC4FF}
+
+/* ---------- 13. 下载 ---------- */
+.dl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.dl-card{display:flex;flex-direction:column;gap:12px}
+.dl-card__top{display:flex;align-items:flex-start;gap:12px}
+.dl-card__ico{
+  width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex-shrink:0;
+  background:rgba(255,255,255,.045);border:1px solid var(--line-strong);color:var(--text-2);
+}
+.dl-card__ico svg{width:18px;height:18px}
+.dl-card h3{font-size:15px;line-height:1.4}
+.dl-card__meta{display:flex;flex-wrap:wrap;gap:6px;font-size:11.5px;color:var(--text-3);font-family:var(--mono)}
+.dl-card__meta span{display:inline-flex;align-items:center;gap:5px}
+.dl-card__meta span+span::before{content:"·";color:var(--line-strong)}
+.dl-card p{font-size:13px;color:var(--text-2);line-height:1.65}
+.dl-card .btn{margin-top:auto;width:100%}
+.dl-card--eco{border-color:rgba(50,164,83,.3)}
+.dl-card--eco .dl-card__ico{border-color:rgba(50,164,83,.4);color:#7EDDA4;background:rgba(50,164,83,.1)}
+.dl-note{
+  margin-top:22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+  padding:18px 20px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.02);
+}
+.dl-note .muted{flex:1;min-width:260px}
+.dl-note__act{display:flex;flex-wrap:wrap;gap:10px}
+
+/* ---------- 14. 契约文档 ---------- */
+.docs__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
+.docs h3{font-size:16px;margin-bottom:12px}
+.docs__list li{
+  display:flex;gap:10px;font-size:14px;color:var(--text-2);padding:8px 0;
+  border-bottom:1px solid var(--line);line-height:1.65;
+}
+.docs__list li:last-child{border-bottom:0}
+.docs__list li b{color:var(--text);font-weight:650;flex-shrink:0}
+.docs code{
+  color:#9FC6FF;background:rgba(79,157,255,.1);padding:1px 6px;border-radius:5px;font-size:12px;
+}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:16px}
+table.tbl th,table.tbl td{
+  text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);
+}
+table.tbl th{
+  font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);
+  font-weight:600;background:rgba(255,255,255,.02);
+}
+table.tbl td{color:var(--text-2);font-family:var(--mono);font-size:12px}
+table.tbl td:first-child{font-family:var(--mono);color:#CFE3FF}
+
+/* ---------- 15. 路线图 ---------- */
+.road{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.road::before{
+  content:"";position:absolute;left:0;right:0;top:23px;height:1px;
+  background:linear-gradient(90deg,var(--brand-line),var(--line),var(--line),transparent);
+}
+.phase{position:relative;padding-top:52px}
+.phase__dot{
+  position:absolute;top:15px;left:0;width:17px;height:17px;border-radius:50%;
+  border:1px solid var(--line-strong);background:var(--bg-2);display:grid;place-items:center;
+}
+.phase__dot::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--text-3)}
+.phase--now .phase__dot{border-color:var(--brand);box-shadow:0 0 14px rgba(79,157,255,.7)}
+.phase--now .phase__dot::after{background:var(--brand)}
+.phase h4{font-size:14.5px;margin-bottom:8px}
+.phase--now h4{color:#CFE3FF}
+.phase p{font-size:12.5px;color:var(--text-3);line-height:1.65}
+.phase .tag{margin-bottom:9px}
+
+/* ---------- 16. FAQ ---------- */
+.faq{display:grid;gap:12px;max-width:860px;margin:0 auto}
+.faq details{
+  border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02);
+  overflow:hidden;transition:border-color .25s ease,background .25s ease;
+}
+.faq details[open]{border-color:var(--brand-line);background:rgba(79,157,255,.055)}
+.faq summary{
+  list-style:none;cursor:pointer;padding:17px 20px;display:flex;align-items:center;gap:14px;
+  font-size:15px;font-weight:650;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{
+  content:"";margin-left:auto;width:9px;height:9px;flex-shrink:0;
+  border-right:1.8px solid var(--text-2);border-bottom:1.8px solid var(--text-2);
+  transform:rotate(45deg);transition:transform .25s ease;margin-top:-3px;
+}
+.faq details[open] summary::after{transform:rotate(-135deg);margin-top:3px}
+.faq .ans{padding:0 20px 18px;font-size:14px;color:var(--text-2);line-height:1.8}
+.faq .ans b{color:var(--text)}
+
+/* ---------- 17. 页脚 ---------- */
+.footer{
+  border-top:1px solid var(--line);background:var(--bg-2);padding:60px 0 34px;
+}
+.footer__grid{
+  display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,.8fr));gap:34px;
+}
+.footer__brand .brand{margin-bottom:14px}
+.footer__brand p{font-size:13px;color:var(--text-3);line-height:1.75;max-width:300px}
+.footer h5{
+  font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);
+  margin:0 0 14px;font-weight:600;
+}
+.footer li{margin-bottom:9px}
+.footer li a{font-size:13.5px;color:var(--text-2)}
+.footer li a:hover{color:var(--text)}
+.footer__bottom{
+  margin-top:44px;padding-top:22px;border-top:1px solid var(--line);
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:12.5px;color:var(--text-3);
+}
+.footer__bottom .tag{margin-left:auto}
+
+/* ---------- 18. 动效与响应式 ---------- */
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes floatIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s ease}
+.reveal.is-in{opacity:1;transform:none}
+
+@media (max-width:1080px){
+  .hero__grid{gap:38px}
+  .mock__body{grid-template-columns:84px minmax(0,1fr)}
+  .arch{grid-template-columns:minmax(0,1fr) 220px}
+}
+@media (max-width:900px){
+  .sec{padding:74px 0}
+  .hero{padding:56px 0 64px}
+  .hero__grid{grid-template-columns:minmax(0,1fr);gap:44px}
+  .hero__sub{max-width:none}
+  .mock{transform:none}
+  .mock:hover{transform:none}
+  .grid--3,.grid--4,.dl-grid,.deploy,.road{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brandsec__grid{grid-template-columns:minmax(0,1fr);gap:32px}
+  .docs__grid{grid-template-columns:minmax(0,1fr)}
+  .arch{grid-template-columns:minmax(0,1fr)}
+  .arch__plugs{flex-direction:row;flex-wrap:wrap}
+  .arch__plugs > p{width:100%}
+  .plug{flex:1 1 160px}
+  .eco__diagram{grid-template-columns:minmax(0,1fr);gap:14px}
+  .eco__link .duo{width:2px;height:46px;background:linear-gradient(180deg,var(--brand),var(--eco))}
+  .eco__link .duo::before{left:-3px;top:0}
+  .eco__link .duo::after{left:-3px;top:auto;bottom:0;right:auto}
+  .road::before{display:none}
+  .footer__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+  .footer__brand{grid-column:1 / -1}
+}
+@media (max-width:820px){
+  .nav__links,.nav__cta{display:none}
+  .nav__toggle{display:grid}
+  .brand__sub{display:none}
+}
+@media (max-width:600px){
+  .wrap{padding:0 18px}
+  .sec{padding:60px 0}
+  .sec-head{margin-bottom:32px}
+  .grid--2,.grid--3,.grid--4,.dl-grid,.deploy,.road,.facts,.footer__grid{
+    grid-template-columns:minmax(0,1fr);
   }
-  .log{font-family:Consolas,monospace;font-size:12px;line-height:1.9;color:var(--sub);max-height:180px;overflow:auto}
-  .log .ok{color:var(--ok)} .log .err{color:var(--err)} .log .warn{color:var(--warn)}
-  .empty{text-align:center;padding:34px 10px;color:var(--sub);font-size:13px}
-  .toast{
-    position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
-    background:rgba(20,26,38,.96);border:1px solid var(--line);color:var(--text);
-    padding:12px 20px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;
-    transition:.25s;backdrop-filter:blur(10px);z-index:99;
+  .road{gap:24px}
+  .phase{padding-top:0;padding-left:30px}
+  .phase__dot{top:3px}
+  .mock__body{grid-template-columns:minmax(0,1fr);min-height:0}
+  .mock__side{display:none}
+  .hero h1{font-size:34px}
+  .hero__cta .btn{flex:1 1 100%}
+  .depflow{gap:12px;padding:20px 14px}
+  .depnode{flex:1 1 100%;justify-content:center}
+  .deplink{min-width:0;width:100%}
+  .step{padding:18px}
+  .card{padding:20px}
+  .statement{padding:18px}
+  .eco-node{padding:18px}
+  .arch__plugs{padding:14px}
+  .code pre{font-size:11.5px;padding:12px}
+  .footer__bottom .tag{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{
+    animation-duration:.001ms !important;animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;scroll-behavior:auto !important;
   }
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  @media (max-width:600px){
-    body{padding:18px 14px 56px}
-    .badge{margin-left:0;width:100%;justify-content:center}
-    .card{padding:16px}
-  }
+  .reveal{opacity:1;transform:none}
+  .mock,.mock:hover{transform:none}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="logo">iW</div>
+<a class="sr-only" href="#main">跳到主要内容</a>
+
+<!-- ===================== 5.1 顶部导航 ===================== -->
+<header class="nav" id="nav">
+  <div class="wrap nav__inner">
+    <a class="brand" href="#top" aria-label="iWorkBench 首页">
+      <svg viewBox="0 0 512 512" width="28" height="28" role="img" aria-label="iWorkBench" class="logo">
+        <defs><linearGradient id="iwbG" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#4F9DFF"/><stop offset="1" stop-color="#7C5CFF"/>
+        </linearGradient></defs>
+        <rect width="512" height="512" rx="116" fill="url(#iwbG)"/>
+        <g fill="none" stroke="#fff" stroke-width="42" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M110 109 L168 215 L226 133 L284 215 L342 109"/>
+        </g>
+        <rect x="96" y="281" width="320" height="46" rx="23" fill="#fff"/>
+        <rect x="136" y="327" width="32" height="76" rx="16" fill="#fff"/>
+        <rect x="344" y="327" width="32" height="76" rx="16" fill="#fff"/>
+      </svg>
+      <span class="brand__name">iWorkBench</span>
+      <span class="brand__sub">Team Workbench</span>
+    </a>
+
+    <nav class="nav__links" aria-label="主导航">
+      <a class="nav__link" href="#features">能力</a>
+      <a class="nav__link" href="#ecosystem">生态链</a>
+      <a class="nav__link" href="#quickstart">快捷对接</a>
+      <a class="nav__link" href="#download">下载</a>
+      <a class="nav__link" href="#docs">文档</a>
+      <a class="nav__link" href="https://github.com/AnsonSongzi/iWorkbench" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+
+    <a class="btn btn--primary btn--sm nav__cta" href="#quickstart">快速开始</a>
+
+    <button class="nav__toggle" id="navToggle" type="button"
+            aria-expanded="false" aria-controls="navDrawer" aria-label="展开导航菜单">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+
+  <div class="nav__drawer" id="navDrawer">
+    <a href="#features">能力</a>
+    <a href="#ecosystem">生态链</a>
+    <a href="#quickstart">快捷对接</a>
+    <a href="#download">下载</a>
+    <a href="#docs">文档</a>
+    <a href="https://github.com/AnsonSongzi/iWorkbench" target="_blank" rel="noopener">GitHub ↗</a>
+    <a class="btn btn--primary" href="#quickstart">快速开始</a>
+  </div>
+</header>
+
+<main id="main">
+<span id="top"></span>
+
+<!-- ===================== 5.2 Hero ===================== -->
+<section class="hero" aria-labelledby="heroTitle">
+  <div class="wrap hero__grid">
     <div>
-      <h1>iWorkbench 对接配置</h1>
-      <div class="sub">数据源：iDeskTodo 桌面端 · 协议 workbench/1</div>
-    </div>
-    <div class="badge"><span class="dot" id="dot"></span><span id="connText">未连接</span></div>
-  </header>
+      <span class="badge"><i class="dot" aria-hidden="true"></i>v0.1.0 预览版 · 独立数据层 · 可插拔内核</span>
+      <h1 id="heroTitle">
+        <span class="brand-line grad-text">iWorkBench</span>
+        <span class="l2">一套能自己长大的团队工作台</span>
+      </h1>
+      <p class="hero__sub">
+        独立软件，自带数据层，多端同源，生态可插拔。开箱即可完整使用，不需要任何第三方软件，
+        也不存在「必须先装别的」这一说。
+      </p>
+      <div class="hero__cta">
+        <a class="btn btn--primary" href="#download">下载 iWorkBench</a>
+        <a class="btn" href="#quickstart">三分钟接入</a>
+      </div>
+      <div class="hero__meta">
+        <span>零依赖起步</span>
+        <span>本地优先</span>
+        <span>契约开放</span>
+      </div>
 
-  <section class="card">
-    <h2>① 服务地址</h2>
-    <div class="row">
-      <input type="text" id="baseUrl" placeholder="http://127.0.0.1:8787" spellcheck="false">
-      <button class="primary" id="btnTest">测试连接</button>
-      <button id="btnSave">保存配置</button>
-      <button id="btnReset">重置</button>
+      <div class="facts" role="list">
+        <div class="fact" role="listitem">
+          <b>独立数据层</b><span>工作台自有存储</span>
+        </div>
+        <div class="fact" role="listitem">
+          <b>Windows · Web · Android</b><span>多端同源视图</span>
+        </div>
+        <div class="fact" role="listitem">
+          <b>workbench/1</b><span>开放契约</span>
+        </div>
+      </div>
     </div>
-    <div class="hint">
-      本机默认 <code>http://127.0.0.1:8787</code>；跨设备访问需在 iDeskTodo 设置中开启「允许手机访问（同一 Wi-Fi）」，改填界面显示的局域网地址。
+
+    <!-- 纯 CSS 工作台界面示意 -->
+    <div class="mock" role="img"
+         aria-label="iWorkBench 工作台界面示意图：左侧功能栏、上方指标卡、中部模块网格，右下角显示生态节点 iDeskTodo 已连接">
+      <div class="mock__bar">
+        <i></i><i></i><i></i>
+        <span class="mock__title">iworkbench — workspace / team</span>
+      </div>
+      <div class="mock__body">
+        <aside class="mock__side" aria-hidden="true">
+          <div class="s-item is-active">工作台</div>
+          <div class="s-item">看板</div>
+          <div class="s-item">文档</div>
+          <div class="s-item">组件</div>
+          <div class="s-item">插件</div>
+          <div class="s-item">数据</div>
+        </aside>
+        <div class="mock__main">
+          <div class="mock__row" aria-hidden="true">
+            <div class="kpi kpi--accent">
+              <em>今日待办</em>
+              <b>12<i>+3</i></b>
+            </div>
+            <div class="kpi">
+              <em>进行中</em>
+              <b>5</b>
+            </div>
+            <div class="kpi">
+              <em>节点</em>
+              <b>1<i>在线</i></b>
+            </div>
+          </div>
+          <div class="mock__panel">
+            <div class="mock__panel-h">
+              <span>Capability Slots</span>
+              <u>内核</u>
+            </div>
+            <div class="mock__tiles" aria-hidden="true">
+              <div class="tile tile--hl">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              </div>
+              <div class="tile">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h10M4 19h7"/></svg>
+              </div>
+              <div class="tile">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+              </div>
+              <div class="tile">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="3.2"/></svg>
+              </div>
+            </div>
+            <div class="mock__foot">
+              <span class="pill">本机存储 · 已同步 0 项待处理</span>
+              <span class="pill eco"><i aria-hidden="true"></i>生态节点 iDeskTodo</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="mock__online"><i aria-hidden="true"></i>iDeskTodo 已连接（可选）</span>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="card">
-    <h2>② 对接状态</h2>
-    <div class="grid" id="statusGrid">
-      <div class="kv"><div class="k">应用名称</div><div class="v" id="vApp">—</div></div>
-      <div class="kv"><div class="k">应用版本</div><div class="v" id="vVersion">—</div></div>
-      <div class="kv"><div class="k">协议版本</div><div class="v" id="vApi">—</div></div>
-      <div class="kv"><div class="k">待办条数</div><div class="v" id="vCount">—</div></div>
+<!-- ===================== 5.3 定位声明 ===================== -->
+<section class="sec declare" id="position" aria-labelledby="posTitle">
+  <div class="wrap">
+    <div class="declare__head">
+      <span class="eyebrow">Positioning</span>
+      <h2 class="h2" id="posTitle">iWorkBench 是独立软件，不是谁的附属控制台</h2>
+      <div class="statement">
+        <p>
+          iWorkBench 拥有<strong>自己的本地存储与数据模型</strong>，安装或打开的那一刻就具备完整能力：
+          建工作台、编排能力位、记录数据、导出备份，全部发生在它自己的数据层里。
+          <strong>iDeskTodo 只是生态链中的一个可选节点</strong>，通过开放契约接入；
+          不安装它，iWorkBench 依然照常运行，功能与数据完好无损。
+        </p>
+      </div>
     </div>
-    <div class="caps" id="caps"></div>
-    <details>
-      <summary>查看 manifest 原始响应</summary>
-      <pre id="manifestRaw">尚未拉取</pre>
-    </details>
-  </section>
 
-  <section class="card">
-    <h2>③ 待办数据</h2>
-    <div class="row" style="margin-bottom:14px">
-      <button class="primary" id="btnTodos">拉取待办</button>
-      <span class="hint" style="margin:0">只读预览，写回功能将在插件版本中提供</span>
+    <div class="grid grid--3" style="margin-top:30px">
+      <article class="card reveal">
+        <div class="card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6"/><path d="M4.5 11.5v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6"/></svg>
+        </div>
+        <h3 class="h3">自带数据层</h3>
+        <p>工作台自有本地存储与数据模型，开箱即用。插件只提供能力，不提供基础数据。</p>
+      </article>
+      <article class="card reveal">
+        <div class="card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/><path d="M9 3h6a2 2 0 0 1 2 2v6"/><path d="M15 15l3-3 3 3"/></svg>
+        </div>
+        <h3 class="h3">可插拔而非依赖</h3>
+        <p>插件是能力扩展。拔掉插件，主体功能与本地数据完好无损，工作台照常打开。</p>
+      </article>
+      <article class="card reveal">
+        <div class="card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6.5" r="2.6"/><circle cx="18" cy="17.5" r="2.6"/><path d="M8.4 10.9l7.2-3.1M8.4 13.1l7.2 3.1"/></svg>
+        </div>
+        <h3 class="h3">生态可选</h3>
+        <p>iDeskTodo 等节点按契约接入，属于互补增强项，不是前置条件，更不是数据源。</p>
+      </article>
     </div>
-    <div class="todos" id="todoList"><div class="empty">连接成功后点击「拉取待办」查看数据</div></div>
-  </section>
 
-  <section class="card">
-    <h2>④ 连接日志</h2>
-    <div class="log" id="log"><div>等待操作…</div></div>
-  </section>
-</div>
-<div class="toast" id="toast"></div>
+    <div class="depflow" aria-label="依赖方向示意：iWorkBench 与 iDeskTodo 为可选双向开放契约关系">
+      <div class="depnode">
+        iWorkBench
+        <small>独立 · 自带数据层</small>
+      </div>
+      <div class="deplink" aria-hidden="true">
+        <b>workbench/1</b>
+        <div class="deplink__line"></div>
+        <span>可选 · 双向开放契约</span>
+      </div>
+      <div class="depnode depnode--eco">
+        iDeskTodo
+        <small>生态节点 · 可选安装</small>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:14px;text-align:center">
+      数据各自独立，通过接口交换，不共享数据库、不互为前置依赖。
+    </p>
+  </div>
+</section>
 
+<!-- ===================== 5.4 核心能力 ===================== -->
+<section class="sec" id="features" aria-labelledby="featTitle">
+  <div class="wrap">
+    <div class="sec-head sec-head--center">
+      <span class="eyebrow">Capabilities</span>
+      <h2 class="h2" id="featTitle">内核小，边界清，能力可长</h2>
+      <p class="lead">六项能力互相独立，任何一项缺失都不影响其余部分的正常使用。</p>
+    </div>
+
+    <div class="grid grid--3">
+      <article class="card cap-card reveal">
+        <span class="num">01</span>
+        <div class="card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3.5v5c0 4-3 7.6-7 9.5-4-1.9-7-5.5-7-9.5v-5z"/><path d="M9.2 12.2l2 2 3.6-3.8"/></svg>
+        </div>
+        <h3 class="h3">可插拔内核</h3>
+        <p>插件运行时、能力位与生命周期彼此隔离。启用即接入，禁用即卸载，不留残留。</p>
+      </article>
+      <article class="card cap-card reveal">
+        <span class="num">02</span>
+        <div class="card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6"/><path d="M4.5 11.5v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6"/></svg>
+        </div>
+        <h3 class="h3">独立数据层</h3>
+        <p>本地存储 + 数据模型 + 同步适配三位一体，属于工作台自身，不外包给任何插件。</p>
+      </article>
+      <article class="card cap-card reveal">
+        <span class="num">03</span>
+        <div class="card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="12" height="9" rx="1.6"/><rect x="16" y="9" width="5.5" height="11" rx="1.4"/><path d="M6 17h6"/></svg>
+        </div>
+        <h3 class="h3">多端同源</h3>
+        <p>同一份工作台视图在 Windows、Web、Android 上保持一致的语义与操作路径。</p>
+      </article>
+      <article class="card cap-card reveal">
+        <span class="num">04</span>
+        <div class="card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5L4 14h6l-1 7.5L19 10h-6z"/></svg>
+        </div>
+        <h3 class="h3">快捷对接部署</h3>
+        <p>页面内直接生成配置、测试节点连通性，三步完成接入；部署可静态托管，也可离线打开。</p>
+      </article>
+      <article class="card cap-card reveal">
+        <span class="num">05</span>
+        <div class="card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4 12l5 5M15 7l5 5-5 5"/></svg>
+        </div>
+        <h3 class="h3">workbench/1 开放契约</h3>
+        <p>manifest 描述能力，ping 判断存活，todos 交换数据。契约面向第三方同等开放。</p>
+      </article>
+      <article class="card cap-card reveal">
+        <span class="num">06</span>
+        <div class="card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6.5" r="2.6"/><circle cx="18" cy="17.5" r="2.6"/><path d="M8.4 10.9l7.2-3.1M8.4 13.1l7.2 3.1"/></svg>
+        </div>
+        <h3 class="h3">生态链协同</h3>
+        <p>与 iDeskTodo 等节点互补增强：各管各的数据，各跑各的生命周期，只交换必要信息。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5.5 品牌与 Logo ===================== -->
+<section class="sec sec--tight" id="brand" aria-labelledby="brandTitle">
+  <div class="wrap">
+    <div class="brandsec__grid">
+      <div class="logoshow">
+        <img src="./assets/logo-512.png" width="512" height="512" loading="lazy"
+             alt="iWorkBench 品牌标志：蓝紫渐变圆角方块内，白色 W 折线位于台面之上，台面由两条腿支撑">
+      </div>
+      <div>
+        <span class="eyebrow">Brand</span>
+        <h2 class="h2" id="brandTitle">一个标记讲清「工作 + 工作台」</h2>
+        <ul class="spec-list">
+          <li><span class="k">W</span><span><b>上方 W 折线 = Work</b>：一笔连续折返，代表被拆解又被串起的工作流。</span></li>
+          <li><span class="k">B</span><span><b>下方台面 + 双腿 = Bench</b>：一条横梁两支撑，是可承托、可扩展的工作台本体。</span></li>
+          <li><span class="k">G</span><span><b>渐变 = 流动</b>：电光蓝 <code>#4F9DFF</code> 到紫 <code>#7C5CFF</code>，寓意从数据到界面的连续流动。</span></li>
+        </ul>
+        <div class="brand-dl">
+          <a class="btn btn--sm" href="./assets/iworkbench-logo-pack.zip" download>
+            下载品牌资源包（SVG + 多尺寸 PNG）
+          </a>
+          <p class="muted">
+            含主标记 / 紧凑标记 / 单色版 / 横版组合标，16–512px PNG、favicon.ico 与 og 封面。
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5.6 架构示意 ===================== -->
+<section class="sec" id="architecture" aria-labelledby="archTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Architecture</span>
+      <h2 class="h2" id="archTitle">数据层在中心，而且属于 iWorkBench 自己</h2>
+      <p class="lead">从上到下是工作台的内部结构；插件在旁侧挂接，不进入数据层。</p>
+    </div>
+
+    <div class="arch">
+      <div class="arch__stack">
+        <div class="layer">
+          <span class="layer__idx">L1</span>
+          <div class="layer__body">
+            <b>工作台界面层</b>
+            <span>看板 · 列表 · 文档视图 · 多端同源渲染</span>
+          </div>
+        </div>
+        <div class="layer">
+          <span class="layer__idx">L2</span>
+          <div class="layer__body">
+            <b>可插拔内核</b>
+            <span>插件运行时 / 能力位 / 生命周期管理</span>
+          </div>
+        </div>
+        <div class="layer layer--data">
+          <span class="layer__idx">L3</span>
+          <div class="layer__body">
+            <b>独立数据层（本地存储 · 数据模型 · 同步适配）</b>
+            <span>工作台自有，非插件提供</span>
+          </div>
+        </div>
+        <div class="layer">
+          <span class="layer__idx">L4</span>
+          <div class="layer__body">
+            <b>开放契约 workbench/1</b>
+            <span>manifest · ping · todos · CORS 预检</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch__plugs">
+        <p>插件与生态节点（旁侧挂接）</p>
+        <div class="plug plug--eco"><i aria-hidden="true"></i>iDeskTodo 节点<small>可选</small></div>
+        <div class="plug"><i aria-hidden="true"></i>GitHub 发布<small>可选</small></div>
+        <div class="plug plug--ghost"><i aria-hidden="true"></i>更多组件…</div>
+      </div>
+    </div>
+    <p class="arch__note">
+      L3 由 iWorkBench 自身实现：即使旁侧一个插件都不装，工作台依然可读写、可导出、可离线使用。
+    </p>
+  </div>
+</section>
+
+<!-- ===================== 5.7 生态链 ===================== -->
+<section class="sec eco" id="ecosystem" aria-labelledby="ecoTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Ecosystem</span>
+      <h2 class="h2" id="ecoTitle">两个独立程序，一条可选生态链</h2>
+      <p class="lead">互补增强，而非前置依赖。装与不装，iWorkBench 都完整可用。</p>
+    </div>
+
+    <div class="eco__diagram">
+      <div class="eco-node">
+        <h3>iWorkBench <em>Workbench</em></h3>
+        <p>独立工作台本体，自带数据层。负责工作台能力位、视图与本地数据。</p>
+      </div>
+      <div class="eco__link" aria-label="通过 workbench/1 开放契约双向连接">
+        <b>workbench/1</b>
+        <div class="duo" aria-hidden="true"></div>
+        <span>可选接入<br>双向开放契约</span>
+      </div>
+      <div class="eco-node eco-node--peer">
+        <h3>iDeskTodo <em>Ecosystem Node</em></h3>
+        <p>独立待办程序，自带数据库。仅在需要待办联动时接入，不接入也照常运行。</p>
+      </div>
+    </div>
+
+    <div class="grid grid--2">
+      <div class="card card--flat">
+        <h4>iWorkBench 提供</h4>
+        <ul class="eco-col" style="margin-top:12px">
+          <li>工作台能力位与视图编排</li>
+          <li>插件目录与生命周期管理</li>
+          <li>统一入口与多端视图</li>
+          <li>本地数据存储与导出</li>
+        </ul>
+      </div>
+      <div class="card card--flat">
+        <h4>iDeskTodo 提供 <span class="tag tag--eco" style="margin-left:6px">可选</span></h4>
+        <ul class="eco-col eco-col--peer" style="margin-top:12px">
+          <li>待办能力与优先级模型</li>
+          <li><code>/api/workbench/manifest</code> 能力描述</li>
+          <li><code>/api/workbench/ping</code> 存活探测</li>
+          <li>局域网发现（同网段即可连）</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="eco__foot">
+      <p class="muted">
+        契约对第三方同样开放，欢迎更多节点接入。小字约定：<b>各自数据独立 · 双向开放契约 · 不共享数据库</b>。
+      </p>
+      <a class="btn btn--sm" href="https://ansonsongzi.github.io/idesktodo/" target="_blank" rel="noopener">
+        访问 iDeskTodo 官网 ↗
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5.8 快捷对接（可交互） ===================== -->
+<section class="sec" id="quickstart" aria-labelledby="qsTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Quick Start</span>
+      <h2 class="h2" id="qsTitle">三分钟快捷对接</h2>
+      <p class="lead">
+        下载控制台、填写节点地址、生成配置并接入。全部在本页完成，不经过任何服务器；
+        接入生态节点是可选项，跳过后 iWorkBench 照常独立运行。
+      </p>
+    </div>
+
+    <div class="qs__steps">
+      <!-- 01 -->
+      <div class="step">
+        <div class="step__head">
+          <span class="step__no">01</span>
+          <div>
+            <h3>下载控制台</h3>
+            <p>单文件 Web 版控制台，下载后用浏览器打开即可。</p>
+          </div>
+        </div>
+        <a class="btn" href="./iworkbench-console.html" download>下载 iworkbench-console.html</a>
+        <p class="muted" style="margin-top:10px">或者直接 <a href="./iworkbench-console.html" target="_blank" rel="noopener">在新窗口打开控制台 ↗</a></p>
+      </div>
+
+      <!-- 02 -->
+      <div class="step">
+        <div class="step__head">
+          <span class="step__no">02</span>
+          <div>
+            <h3>填写节点地址</h3>
+            <p>地址仅用于生成配置与连通性检查，不会被上传。</p>
+          </div>
+        </div>
+
+        <form class="form" id="qsForm" novalidate>
+          <div class="field">
+            <label for="baseUrl">服务地址</label>
+            <input class="input" id="baseUrl" name="baseUrl" type="text"
+                   value="http://127.0.0.1:8787" spellcheck="false" autocomplete="off"
+                   aria-describedby="baseUrlHint">
+            <p class="field__hint" id="baseUrlHint">必须以 <code>http://</code> 或 <code>https://</code> 开头，例如 http://192.168.1.20:8787</p>
+          </div>
+
+          <label class="check" for="optEco">
+            <input type="checkbox" id="optEco" checked>
+            <span class="check__text">
+              <b>启用 iDeskTodo 节点</b>
+              <span>勾选后写入 plugins 数组；不勾选则仅使用 iWorkBench 内置能力。</span>
+            </span>
+          </label>
+
+          <label class="check" for="optOffline">
+            <input type="checkbox" id="optOffline" checked>
+            <span class="check__text">
+              <b>离线优先模式</b>
+              <span>数据先落本地，联网时再同步；勾选时 dataSource.mode 为 builtin-local。</span>
+            </span>
+          </label>
+        </form>
+      </div>
+
+      <!-- 03 -->
+      <div class="step">
+        <div class="step__head">
+          <span class="step__no">03</span>
+          <div>
+            <h3>生成配置并接入</h3>
+            <p>配置实时生成，可复制、可下载为 config.json。</p>
+          </div>
+        </div>
+
+        <div class="qs__out">
+          <div class="code">
+            <div class="code__head">
+              <span class="lang">config.json</span>
+              <span class="cp">
+                <button type="button" class="btn--copy" id="copyConfigBtn" data-copy-src="#configOut">复制配置</button>
+                <button type="button" class="btn--copy" id="downloadConfigBtn">下载 config.json</button>
+              </span>
+            </div>
+            <pre><code id="configOut" aria-live="polite">{
+  "apiVersion": "workbench/1",
+  "dataSource": { "mode": "builtin-local", "offlineFirst": true },
+  "plugins": [
+    { "id": "idesktodo", "kind": "ecosystem-node", "optional": true, "baseUrl": "http://127.0.0.1:8787" }
+  ]
+}</code></pre>
+          </div>
+
+          <div class="qs__actions">
+            <button type="button" class="btn btn--sm" id="testBtn">
+              测试连接
+            </button>
+            <button type="button" class="btn btn--sm" id="resetBtn">恢复默认</button>
+            <span class="muted" id="pluginHint">已启用 1 个可选生态节点。</span>
+          </div>
+
+          <p class="qs__note">
+            「测试连接」仅用于验证生态节点是否在线，<b>不是</b> iWorkBench 的运行前提。
+          </p>
+
+          <div class="status" id="testStatus" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 部署三选一 -->
+    <h3 class="h3" style="margin-top:44px">部署方式三选一</h3>
+    <div class="deploy">
+      <div class="card">
+        <h4>GitHub Pages <span class="tag tag--brand">推荐</span></h4>
+        <p>克隆仓库后，在 Settings → Pages 选择 main / root 即可发布。</p>
+        <div class="mini-code">
+          <span id="cmdClone">git clone https://github.com/AnsonSongzi/iWorkbench.git</span>
+          <button type="button" class="btn--copy" data-copy-src="#cmdClone">复制</button>
+        </div>
+      </div>
+      <div class="card">
+        <h4>本地直接打开</h4>
+        <p>双击 index.html 即可，零依赖、可离线，无需安装或起服务。</p>
+        <div class="mini-code">
+          <span id="cmdLocal">index.html（双击打开）</span>
+          <button type="button" class="btn--copy" data-copy-src="#cmdLocal">复制</button>
+        </div>
+      </div>
+      <div class="card">
+        <h4>局域网共享</h4>
+        <p>在站点目录启动静态服务，手机用同一网段的 IP 访问即可。</p>
+        <div class="mini-code">
+          <span id="cmdLan">python -m http.server 8080</span>
+          <button type="button" class="btn--copy" data-copy-src="#cmdLan">复制</button>
+        </div>
+        <p class="mini-code__note">启动后在手机浏览器访问 <code>http://&lt;PC-IP&gt;:8080</code></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5.9 下载区 ===================== -->
+<section class="sec" id="download" aria-labelledby="dlTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Download</span>
+      <h2 class="h2" id="dlTitle">下载 iWorkBench</h2>
+      <p class="lead">当前以 Web 控制台与源码为主要分发形态；桌面端与 Android 端在路线图中。</p>
+    </div>
+
+    <div class="dl-grid">
+      <article class="card dl-card reveal">
+        <div class="dl-card__top">
+          <div class="dl-card__ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+          </div>
+          <h3>iWorkBench 控制台<br><span class="muted">单文件 Web 版</span></h3>
+        </div>
+        <div class="dl-card__meta"><span>v0.1.0</span><span>约 16 KB</span><span>即下即用</span></div>
+        <p>纯静态单文件，浏览器直接打开即得控制台，无需安装运行时。</p>
+        <a class="btn btn--primary" href="./iworkbench-console.html" download>下载控制台</a>
+      </article>
+
+      <article class="card dl-card reveal">
+        <div class="dl-card__top">
+          <div class="dl-card__ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18c-4.5 1.5-6-1-6-3.5C3 10 6.5 8 9 9c1-2.5 3-4 5.5-4 3 0 5 2 5.5 4.5 2.5.5 4 2.3 4 4.5 0 2.7-2 4.5-5 4.5z"/></svg>
+          </div>
+          <h3>iWorkBench 源码包<br><span class="muted">main 分支 ZIP</span></h3>
+        </div>
+        <div class="dl-card__meta"><span>main</span><span>最新提交</span><span>GitHub</span></div>
+        <p>完整源码与契约文档，可自行部署或二次开发。</p>
+        <a class="btn" href="https://github.com/AnsonSongzi/iWorkbench/archive/refs/heads/main.zip" target="_blank" rel="noopener">下载源码包 ↗</a>
+        <p class="muted"><a href="https://github.com/AnsonSongzi/iWorkbench" target="_blank" rel="noopener">查看仓库 AnsonSongzi/iWorkbench ↗</a></p>
+      </article>
+
+      <article class="card dl-card dl-card--eco reveal">
+        <div class="dl-card__top">
+          <div class="dl-card__ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12" rx="1.8"/><path d="M2.5 20h19"/><path d="M7 9h3M13 9h4"/></svg>
+          </div>
+          <h3>iDeskTodo · Windows x64<br><span class="tag tag--eco">生态成员</span></h3>
+        </div>
+        <div class="dl-card__meta"><span>v1.1.0</span><span>25.03 MB</span><span>2026-12-15</span></div>
+        <p>可选安装，iWorkBench 不依赖它运行。需要待办联动时再装。</p>
+        <a class="btn" href="https://github.com/AnsonSongzi/idesktodo/releases/download/v1.1.0/iDeskTodo-Windows-x64.zip" target="_blank" rel="noopener">下载 Windows 版 ↗</a>
+      </article>
+
+      <article class="card dl-card dl-card--eco reveal">
+        <div class="dl-card__top">
+          <div class="dl-card__ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg>
+          </div>
+          <h3>iDeskTodo · Android APK<br><span class="tag tag--eco">生态成员</span></h3>
+        </div>
+        <div class="dl-card__meta"><span>v1.1.0</span><span>0.2 MB</span><span>2026-12-15</span></div>
+        <p>可选安装，iWorkBench 不依赖它运行。手机端待办随手记录。</p>
+        <a class="btn" href="https://github.com/AnsonSongzi/idesktodo/releases/download/v1.1.0/iDeskTodo.apk" target="_blank" rel="noopener">下载 APK ↗</a>
+      </article>
+
+      <article class="card dl-card reveal">
+        <div class="dl-card__top">
+          <div class="dl-card__ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h6l2 2h8v10H4z"/><path d="M8 13h8M8 16.5h5"/></svg>
+          </div>
+          <h3>品牌资源包<br><span class="muted">Logo Pack</span></h3>
+        </div>
+        <div class="dl-card__meta"><span>SVG + PNG</span><span>约 208 KB</span><span>16–512px</span></div>
+        <p>主标记、紧凑标记、单色版、横版组合标，另含 favicon.ico 与 og 封面。</p>
+        <a class="btn" href="./assets/iworkbench-logo-pack.zip" download>下载品牌资源包</a>
+      </article>
+
+    </div>
+
+    <div class="dl-note">
+      <p class="muted">
+        说明：iWorkBench 桌面端与 Android 端仍在路线图中，当前官方分发包为 Web 控制台单文件与源码包；
+        带「生态成员」标签的下载项属于 iDeskTodo，可选安装。
+      </p>
+      <div class="dl-note__act">
+        <a class="btn btn--sm" href="https://github.com/AnsonSongzi/iWorkbench/releases" target="_blank" rel="noopener">全部版本 ↗</a>
+        <a class="btn btn--sm" href="#roadmap">查看路线图</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5.10 契约文档 ===================== -->
+<section class="sec" id="docs" aria-labelledby="docsTitle">
+  <div class="wrap docs">
+    <div class="sec-head">
+      <span class="eyebrow">Contract</span>
+      <h2 class="h2" id="docsTitle">workbench/1 契约</h2>
+      <p class="lead">一个节点只需实现三个端点，就能被 iWorkBench 识别并接入。</p>
+    </div>
+
+    <div class="docs__grid">
+      <div>
+        <h3>契约内容</h3>
+        <ul class="docs__list">
+          <li><b>manifest</b><span><code>GET /api/workbench/manifest</code>：返回 app、apiVersion、capabilities、endpoints 与 todo 数据模型。</span></li>
+          <li><b>ping</b><span><code>GET /api/workbench/ping</code>：返回 ok、app、apiVersion、count、timestamp，用于存活探测。</span></li>
+          <li><b>todos</b><span>按 manifest 描述的 endpoint 交换待办集合，节点自行管理数据与持久化。</span></li>
+          <li><b>CORS 预检</b><span><code>OPTIONS</code> 返回 204，允许跨源只读访问与必要的写操作。</span></li>
+          <li><b>合并规则</b><span><code>mergeKey=id</code>；同一 id 冲突时按 <code>updated_at</code> 取大者覆盖。</span></li>
+        </ul>
+
+        <h3 style="margin-top:26px">错误语义</h3>
+        <table class="tbl">
+          <thead>
+            <tr><th scope="col">状态码</th><th scope="col">含义</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>OPTIONS → 204</td><td>预检通过，无响应体</td></tr>
+            <tr><td>405</td><td>非 GET / OPTIONS 方法</td></tr>
+            <tr><td>404</td><td>未知子路径</td></tr>
+            <tr><td>403</td><td>只读模式下收到 POST</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <h3>快速验证</h3>
+        <div class="code">
+          <div class="code__head">
+            <span class="lang">bash</span>
+            <span class="cp">
+              <button type="button" class="btn--copy" data-copy-src="#cmdCurl">复制</button>
+            </span>
+          </div>
+          <pre><code id="cmdCurl">curl http://127.0.0.1:8787/api/workbench/ping
+curl http://127.0.0.1:8787/api/workbench/manifest</code></pre>
+        </div>
+        <p class="muted" style="margin-top:14px">
+          节点未启动时上面两条命令会连接失败，这不影响 iWorkBench 独立运行。
+        </p>
+
+        <div class="card card--flat" style="margin-top:18px">
+          <h4 style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)">完整文档</h4>
+          <p style="margin-top:10px;font-size:14px">
+            <a href="https://github.com/AnsonSongzi/iWorkbench/blob/main/WORKBENCH_API.md" target="_blank" rel="noopener">
+              阅读 WORKBENCH_API.md ↗
+            </a>
+          </p>
+          <p class="muted" style="margin-top:6px">仓库内提供字段表、示例响应与接入检查清单。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5.11 路线图 ===================== -->
+<section class="sec sec--tight" id="roadmap" aria-labelledby="roadTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Roadmap</span>
+      <h2 class="h2" id="roadTitle">四阶段，先把内核做扎实</h2>
+    </div>
+    <div class="road">
+      <div class="phase phase--now">
+        <span class="phase__dot" aria-hidden="true"></span>
+        <span class="tag tag--brand">当前</span>
+        <h4>Phase 1 独立内核与工作台控制台</h4>
+        <p>插件运行时、独立数据层、Web 控制台与 workbench/1 契约落地。</p>
+      </div>
+      <div class="phase">
+        <span class="phase__dot" aria-hidden="true"></span>
+        <span class="tag">下一步</span>
+        <h4>Phase 2 桌面端与 Android 端</h4>
+        <p>同一套数据模型跨端运行，本地存储与视图保持一致。</p>
+      </div>
+      <div class="phase">
+        <span class="phase__dot" aria-hidden="true"></span>
+        <span class="tag">计划中</span>
+        <h4>Phase 3 多人协同</h4>
+        <p>在自有数据层之上做变更合并与冲突处理，仍以本地优先为原则。</p>
+      </div>
+      <div class="phase">
+        <span class="phase__dot" aria-hidden="true"></span>
+        <span class="tag">计划中</span>
+        <h4>Phase 4 AI 智能体集合</h4>
+        <p>以内核能力位承载智能体，插件化接入，可独立启用或停用。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5.12 FAQ ===================== -->
+<section class="sec" id="faq" aria-labelledby="faqTitle">
+  <div class="wrap">
+    <div class="sec-head sec-head--center">
+      <span class="eyebrow">FAQ</span>
+      <h2 class="h2" id="faqTitle">常见问题</h2>
+    </div>
+    <div class="faq">
+      <details open>
+        <summary>iWorkBench 必须安装 iDeskTodo 吗？</summary>
+        <div class="ans"><b>不需要。</b> iWorkBench 是独立软件，自带数据层，单独安装即可完整运行。iDeskTodo 只是生态链中的一个可选节点，装或不装都不影响主程序。</div>
+      </details>
+      <details>
+        <summary>数据存在哪里？</summary>
+        <div class="ans">本地优先，内置本地存储，数据留在你自己的机器上。生态节点的数据由节点自己管理，双方通过契约交换必要信息，<b>不共享数据库</b>。</div>
+      </details>
+      <details>
+        <summary>下载的 HTML 怎么用？</summary>
+        <div class="ans">用浏览器直接打开就是控制台，无需安装、无需起服务。也可以放到任意静态托管上访问。</div>
+      </details>
+      <details>
+        <summary>会不会把数据上云？</summary>
+        <div class="ans"><b>默认不联网。</b> 只有在你主动触发发布（例如推送到 GitHub）时才会产生网络请求，其余操作都在本地完成。</div>
+      </details>
+      <details>
+        <summary>支持哪些平台？</summary>
+        <div class="ans">当前提供 Web 控制台（任意现代浏览器）与源码；Windows 与 Android 上的 iDeskTodo 属于生态伙伴。iWorkBench 自己的桌面端与 Android 端在路线图 Phase 2。</div>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ===================== 5.13 页脚 ===================== -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <a class="brand" href="#top">
+          <svg viewBox="0 0 24 24" width="26" height="26" role="img" aria-label="iWorkBench" class="logo"
+               fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 5.2l2.7 5 2.7-3.8 2.7 3.8 2.7-5"/>
+            <path d="M3.6 13.4h16.8"/>
+            <path d="M6 16.2v3.4M18 16.2v3.4"/>
+          </svg>
+          <span class="brand__name">iWorkBench</span>
+        </a>
+        <p>独立、可插拔、本地优先的团队工作台。自带数据层，生态可选。</p>
+      </div>
+
+      <div>
+        <h5>产品</h5>
+        <ul>
+          <li><a href="#features">能力</a></li>
+          <li><a href="#quickstart">快捷对接</a></li>
+          <li><a href="#download">下载</a></li>
+          <li><a href="#roadmap">路线图</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h5>生态</h5>
+        <ul>
+          <li><a href="https://ansonsongzi.github.io/idesktodo/" target="_blank" rel="noopener">iDeskTodo 官网</a></li>
+          <li><a href="#docs">契约文档</a></li>
+          <li><a href="https://github.com/AnsonSongzi/iWorkbench" target="_blank" rel="noopener">iWorkBench 仓库</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h5>开源</h5>
+        <ul>
+          <li><a href="https://github.com/AnsonSongzi/iWorkbench" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://github.com/AnsonSongzi/iWorkbench/issues" target="_blank" rel="noopener">Issues</a></li>
+          <li><a href="https://github.com/AnsonSongzi/iWorkbench/releases" target="_blank" rel="noopener">Releases</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <span>© 2026 iWorkBench</span>
+      <span>·</span>
+      <span>独立、可插拔、本地优先</span>
+      <span class="tag tag--eco">生态成员 iDeskTodo</span>
+    </div>
+  </div>
+</footer>
+
+<noscript>
+  <div class="wrap" style="padding:16px 0 28px">
+    <div class="card card--flat" style="border-color:rgba(255,148,72,.4)">
+      <p style="font-size:13.5px;color:#FFCFAC">
+        当前浏览器已禁用 JavaScript：页面内容与下载链接均可正常使用，但「配置生成器」的实时预览、复制、下载 config.json 与测试连接需要脚本支持。你可以直接参照上方 config.json 示例手工填写。
+      </p>
+    </div>
+  </div>
+</noscript>
 <script>
-(function(){
+/* ==========================================================================
+   iWorkBench 官网 v1.0 — 交互脚本（无外部依赖）
+   1. 导航（滚动毛玻璃 / 移动端抽屉）
+   2. 滚动渐显
+   3. 通用复制组件
+   4. 快捷对接：配置生成器 + 复制 + 下载 config.json + 测试连接
+   ========================================================================== */
+(function () {
   'use strict';
-  var KEY = 'iworkbench.config.v1';
-  var DEFAULT_BASE = 'http://127.0.0.1:8787';
-  var PRI_LABEL = { urgent:'紧急', high:'高', normal:'普通', low:'低' };
-  var CAP_LABEL = { read:'读取', write:'写入', merge:'合并写入', lan:'局域网', snapshot:'快照', cors:'跨域' };
 
-  var $ = function(id){ return document.getElementById(id); };
-  var state = { base: DEFAULT_BASE, manifest: null, connected: false };
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  };
 
-  function toast(msg, type){
-    var t = $('toast');
-    t.textContent = msg;
-    t.style.borderColor = type === 'err' ? 'var(--err)' : (type === 'ok' ? 'var(--ok)' : 'var(--line)');
-    t.classList.add('show');
-    clearTimeout(t._tid);
-    t._tid = setTimeout(function(){ t.classList.remove('show'); }, 2400);
+  /* 无障碍播报区（复制反馈） */
+  var live = document.createElement('p');
+  live.id = 'liveRegion';
+  live.className = 'sr-only';
+  live.setAttribute('role', 'status');
+  live.setAttribute('aria-live', 'polite');
+  document.body.appendChild(live);
+
+  function announce(msg) {
+    if (!live) { return; }
+    live.textContent = msg;
   }
 
-  function log(msg, type){
-    var box = $('log');
-    if (box.dataset.init !== '1'){ box.innerHTML = ''; box.dataset.init = '1'; }
-    var line = document.createElement('div');
-    var now = new Date();
-    var ts = ('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2)+':'+('0'+now.getSeconds()).slice(-2);
-    line.className = type || '';
-    line.textContent = '['+ts+'] '+msg;
-    box.appendChild(line);
-    box.scrollTop = box.scrollHeight;
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
   }
 
-  function setConn(mode, text){
-    var dot = $('dot');
-    dot.className = 'dot' + (mode === 'ok' ? ' on' : (mode === 'err' ? ' err' : ''));
-    $('connText').textContent = text;
-    state.connected = mode === 'ok';
+  /* ---------------- 1. 导航 ---------------- */
+  var nav = $('#nav');
+  var toggle = $('#navToggle');
+  var drawer = $('#navDrawer');
+
+  function onScroll() {
+    if (!nav) { return; }
+    if (window.scrollY > 12) {
+      nav.classList.add('is-scrolled');
+    } else {
+      nav.classList.remove('is-scrolled');
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  function closeDrawer() {
+    if (!drawer || !toggle) { return; }
+    drawer.classList.remove('is-open');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', '展开导航菜单');
   }
 
-  function normBase(v){
-    v = (v || '').trim().replace(/\/+$/, '');
-    if (!v) return DEFAULT_BASE;
-    if (!/^https?:\/\//i.test(v)) v = 'http://' + v;
-    return v;
+  if (toggle && drawer) {
+    toggle.addEventListener('click', function () {
+      var open = drawer.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? '收起导航菜单' : '展开导航菜单');
+    });
+    $$('a', drawer).forEach(function (a) {
+      a.addEventListener('click', closeDrawer);
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 820) { closeDrawer(); }
+    });
   }
 
-  function fetchJson(path, timeoutMs){
-    var ctl = ('AbortController' in window) ? new AbortController() : null;
-    var timer = null;
-    if (ctl) timer = setTimeout(function(){ ctl.abort(); }, timeoutMs || 6000);
-    return fetch(state.base + path, {
-      method: 'GET',
-      headers: { 'Accept': 'application/json' },
-      signal: ctl ? ctl.signal : undefined,
-      cache: 'no-store'
-    }).then(function(r){
-      if (timer) clearTimeout(timer);
-      return r.text().then(function(txt){
-        var data = null;
-        try { data = JSON.parse(txt); } catch (e) {}
-        if (!r.ok) throw new Error('HTTP ' + r.status + (data && data.error ? '：' + data.error : ''));
-        if (!data) throw new Error('返回内容不是合法 JSON');
-        return data;
+  /* ---------------- 2. 滚动渐显 ---------------- */
+  var revealItems = $$('.reveal');
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
       });
-    }).catch(function(e){
-      if (timer) clearTimeout(timer);
-      if (e && e.name === 'AbortError') throw new Error('请求超时（' + ((timeoutMs||6000)/1000) + 's）');
-      if (e instanceof TypeError) throw new Error('无法连接，请确认 iDeskTodo 已启动且地址正确');
-      throw e;
-    });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    revealItems.forEach(function (el) { io.observe(el); });
+  } else {
+    revealItems.forEach(function (el) { el.classList.add('is-in'); });
   }
 
-  function renderManifest(m){
-    state.manifest = m;
-    $('vApp').textContent = m.app || '—';
-    $('vVersion').textContent = m.version || '—';
-    $('vApi').textContent = m.apiVersion || '—';
-    $('manifestRaw').textContent = JSON.stringify(m, null, 2);
+  /* ---------------- 3. 通用复制组件 ---------------- */
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.left = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (err) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
 
-    var caps = $('caps');
-    caps.innerHTML = '';
-    var c = m.capabilities || {};
-    Object.keys(CAP_LABEL).forEach(function(k){
-      var el = document.createElement('span');
-      el.className = 'cap' + (c[k] ? '' : ' off');
-      el.textContent = CAP_LABEL[k] + (c[k] ? ' ✓' : ' ✕');
-      caps.appendChild(el);
-    });
+  function flashButton(btn, ok, idleText) {
+    if (!btn) { return; }
+    var original = idleText || btn.textContent;
+    btn.textContent = ok ? '已复制' : '复制失败';
+    btn.classList.toggle('is-done', !!ok);
+    btn.classList.toggle('is-fail', !ok);
+    window.setTimeout(function () {
+      btn.textContent = original;
+      btn.classList.remove('is-done', 'is-fail');
+    }, 1800);
+  }
 
-    if (m.priorityValues && m.priorityValues.length){
-      log('priority 合法取值：' + m.priorityValues.join(' / '));
+  function copyText(text, btn) {
+    var done = function (ok) {
+      flashButton(btn, ok);
+      announce(ok ? '已复制到剪贴板' : '复制失败，请手动选中文本后复制');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        done(true);
+      })['catch'](function () {
+        done(fallbackCopy(text));
+      });
+    } else {
+      done(fallbackCopy(text));
     }
   }
 
-  function renderTodos(items){
-    var box = $('todoList');
-    box.innerHTML = '';
-    if (!items || !items.length){
-      box.innerHTML = '<div class="empty">暂无待办数据</div>';
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('[data-copy-src]') : null;
+    if (!btn) { return; }
+    ev.preventDefault();
+    var src = $(btn.getAttribute('data-copy-src'));
+    if (!src) { return; }
+    var text = 'textContent' in src ? src.textContent : src.innerText;
+    copyText(String(text).replace(/\s+$/, ''), btn);
+  });
+
+  /* ---------------- 4. 快捷对接 ---------------- */
+  var urlInput = $('#baseUrl');
+  var ecoChk = $('#optEco');
+  var offlineChk = $('#optOffline');
+  var configOut = $('#configOut');
+  var hint = $('#pluginHint');
+  var statusBox = $('#testStatus');
+  var copyBtn = $('#copyConfigBtn');
+  var downloadBtn = $('#downloadConfigBtn');
+  var testBtn = $('#testBtn');
+  var resetBtn = $('#resetBtn');
+  var urlHint = $('#baseUrlHint');
+  var HINT_TEXT = urlHint ? urlHint.textContent : '';
+
+  var DEFAULTS = {
+    url: 'http://127.0.0.1:8787',
+    eco: true,
+    offline: true
+  };
+
+  function normalizeUrl(raw) {
+    return String(raw || '').trim().replace(/\/+$/, '');
+  }
+
+  function isUrlValid(url) {
+    return /^https?:\/\/[^\s/]+/i.test(url);
+  }
+
+  function buildConfig() {
+    var url = normalizeUrl(urlInput ? urlInput.value : '');
+    var eco = ecoChk ? ecoChk.checked : false;
+    var offline = offlineChk ? offlineChk.checked : false;
+
+    var plugins = [];
+    if (eco) {
+      plugins.push({
+        id: 'idesktodo',
+        kind: 'ecosystem-node',
+        optional: true,
+        baseUrl: url
+      });
+    }
+
+    return {
+      apiVersion: 'workbench/1',
+      dataSource: {
+        mode: offline ? 'builtin-local' : 'builtin-sync',
+        offlineFirst: offline
+      },
+      plugins: plugins
+    };
+  }
+
+  /* JSON 上色（简单 token 级着色，不引第三方库） */
+  function highlightJson(json) {
+    return escapeHtml(json).replace(
+      /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?)/g,
+      function (match, str, colon, literal, num) {
+        if (str) {
+          if (colon) {
+            return '<span class="k">' + str + '</span>' + colon;
+          }
+          return '<span class="s">' + str + '</span>';
+        }
+        if (literal) { return '<span class="n">' + literal + '</span>'; }
+        if (num) { return '<span class="n">' + num + '</span>'; }
+        return match;
+      }
+    );
+  }
+
+  function validateFields() {
+    var url = normalizeUrl(urlInput ? urlInput.value : '');
+    var valid = isUrlValid(url);
+    if (urlInput) {
+      urlInput.setAttribute('aria-invalid', valid ? 'false' : 'true');
+    }
+    if (urlHint) {
+      urlHint.classList.toggle('is-error', !valid);
+      urlHint.textContent = valid
+        ? HINT_TEXT
+        : '地址格式不正确：必须以 http:// 或 https:// 开头';
+    }
+    return valid;
+  }
+
+  function renderConfig() {
+    if (!configOut) { return; }
+    var cfg = buildConfig();
+    configOut.innerHTML = highlightJson(JSON.stringify(cfg, null, 2));
+    if (hint) {
+      hint.textContent = cfg.plugins.length
+        ? '已启用 1 个可选生态节点，接入为可选增强。'
+        : '仅使用 iWorkBench 内置能力，无需任何外部节点即可运行。';
+    }
+  }
+
+  function refresh() {
+    validateFields();
+    renderConfig();
+  }
+
+  [urlInput, ecoChk, offlineChk].forEach(function (el) {
+    if (!el) { return; }
+    el.addEventListener('input', refresh);
+    el.addEventListener('change', refresh);
+  });
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      copyText(JSON.stringify(buildConfig(), null, 2), copyBtn);
+    });
+  }
+
+  if (downloadBtn) {
+    downloadBtn.addEventListener('click', function () {
+      var text = JSON.stringify(buildConfig(), null, 2) + '\n';
+      var blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+      var objectUrl = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = objectUrl;
+      a.download = 'config.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 1500);
+      announce('config.json 已开始下载');
+    });
+  }
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      if (urlInput) { urlInput.value = DEFAULTS.url; }
+      if (ecoChk) { ecoChk.checked = DEFAULTS.eco; }
+      if (offlineChk) { offlineChk.checked = DEFAULTS.offline; }
+      refresh();
+      setStatus('', '');
+      announce('已恢复默认配置');
+    });
+  }
+
+  function setStatus(kind, html) {
+    if (!statusBox) { return; }
+    if (!kind) {
+      statusBox.className = 'status';
+      statusBox.innerHTML = '';
       return;
     }
-    items.forEach(function(it){
-      var row = document.createElement('div');
-      row.className = 'todo' + (it.done ? ' done' : '');
-
-      var pri = document.createElement('span');
-      var pv = String(it.priority || '').toLowerCase();
-      pri.className = 'pri ' + (PRI_LABEL[pv] ? pv : 'low');
-      pri.textContent = PRI_LABEL[pv] || (it.priority || '—');
-
-      var main = document.createElement('div');
-      main.className = 't';
-      var title = document.createElement('div');
-      title.className = 'title';
-      title.textContent = it.title || '(无标题)';
-      var meta = document.createElement('div');
-      meta.className = 'meta';
-      if (it.due_date) meta.appendChild(span('截止 ' + it.due_date));
-      if (it.contact) meta.appendChild(span(it.contact));
-      if (it.done) meta.appendChild(span('已完成'));
-      main.appendChild(title);
-      if (meta.childNodes.length) main.appendChild(meta);
-
-      row.appendChild(pri);
-      row.appendChild(main);
-      box.appendChild(row);
-    });
-
-    function span(t){ var s = document.createElement('span'); s.textContent = t; return s; }
+    statusBox.className = 'status is-' + kind;
+    statusBox.innerHTML = '<span class="status__dot" aria-hidden="true"></span><div>' + html + '</div>';
   }
 
-  function testConn(){
-    state.base = normBase($('baseUrl').value);
-    $('baseUrl').value = state.base;
-    setConn('wait', '连接中…');
-    log('正在测试 ' + state.base + ' …');
-    $('btnTest').disabled = true;
+  if (testBtn) {
+    testBtn.addEventListener('click', function () {
+      var url = normalizeUrl(urlInput ? urlInput.value : '');
+      if (!isUrlValid(url)) {
+        validateFields();
+        setStatus('err', '地址格式不正确，请先填写以 <code>http://</code> 或 <code>https://</code> 开头的服务地址。');
+        return;
+      }
 
-    fetchJson('/api/workbench/ping', 6000).then(function(p){
-      if (!p.ok) throw new Error(p.error || 'ping 返回 ok=false');
-      setConn('ok', '已连接');
-      $('vApp').textContent = p.app || '—';
-      $('vApi').textContent = p.apiVersion || '—';
-      $('vCount').textContent = (p.count != null ? p.count : '—');
-      log('ping 成功：' + (p.app || '') + ' ' + (p.apiVersion || '') + '，待办 ' + p.count + ' 条', 'ok');
-      return fetchJson('/api/workbench/manifest', 6000);
-    }).then(function(m){
-      renderManifest(m);
-      log('manifest 拉取成功，能力位已解析', 'ok');
-      toast('对接成功', 'ok');
-    }).catch(function(e){
-      setConn('err', '连接失败');
-      log('测试失败：' + e.message, 'err');
-      toast(e.message, 'err');
-    }).then(function(){
-      $('btnTest').disabled = false;
+      setStatus('busy', '正在请求 <code>' + escapeHtml(url) + '/api/workbench/ping</code> …（4 秒超时）');
+
+      var controller = null;
+      var timer = null;
+      if (typeof window.AbortController === 'function') {
+        controller = new AbortController();
+        timer = window.setTimeout(function () { controller.abort(); }, 4000);
+      }
+
+      fetch(url + '/api/workbench/ping', {
+        mode: 'cors',
+        cache: 'no-store',
+        signal: controller ? controller.signal : undefined
+      }).then(function (res) {
+        if (!res.ok) { throw new Error('HTTP ' + res.status); }
+        return res.json();
+      }).then(function (data) {
+        if (timer) { window.clearTimeout(timer); }
+        var app = data && data.app ? String(data.app) : '未知';
+        var apiVersion = data && data.apiVersion ? String(data.apiVersion) : '未知';
+        var count = data && (data.count !== undefined && data.count !== null) ? String(data.count) : '0';
+        setStatus('ok',
+          '连接成功：app <code>' + escapeHtml(app) + '</code> · apiVersion <code>' +
+          escapeHtml(apiVersion) + '</code> · count <code>' + escapeHtml(count) + '</code>'
+        );
+        announce('节点连接成功');
+      })['catch'](function (err) {
+        if (timer) { window.clearTimeout(timer); }
+        var reason = err && err.name === 'AbortError' ? '（请求超时 4 秒）' : '';
+        setStatus('err',
+          '未连接到节点' + reason +
+          '（本地服务未启动，或通过 https 打开页面时被浏览器拦截）。这不影响 iWorkBench 独立运行。'
+        );
+        announce('节点未连接，iWorkBench 仍可独立运行');
+      });
     });
   }
 
-  function loadTodos(){
-    if (!state.connected){ toast('请先测试连接', 'err'); return; }
-    $('btnTodos').disabled = true;
-    log('正在拉取待办…');
-    fetchJson('/api/todos', 10000).then(function(d){
-      var items = d.items || [];
-      renderTodos(items);
-      $('vCount').textContent = items.length;
-      log('拉取成功，共 ' + items.length + ' 条', 'ok');
-      toast('已拉取 ' + items.length + ' 条待办', 'ok');
-    }).catch(function(e){
-      log('拉取失败：' + e.message, 'err');
-      toast(e.message, 'err');
-    }).then(function(){
-      $('btnTodos').disabled = false;
-    });
-  }
-
-  function save(){
-    var cfg = { base: normBase($('baseUrl').value) };
-    state.base = cfg.base;
-    try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
-    log('配置已保存到本地：' + cfg.base, 'ok');
-    toast('配置已保存', 'ok');
-  }
-
-  function reset(){
-    $('baseUrl').value = DEFAULT_BASE;
-    state.base = DEFAULT_BASE;
-    try { localStorage.removeItem(KEY); } catch (e) {}
-    setConn('', '未连接');
-    $('vApp').textContent = '—'; $('vVersion').textContent = '—';
-    $('vApi').textContent = '—'; $('vCount').textContent = '—';
-    $('caps').innerHTML = '';
-    $('manifestRaw').textContent = '尚未拉取';
-    $('todoList').innerHTML = '<div class="empty">连接成功后点击「拉取待办」查看数据</div>';
-    log('已重置为默认配置');
-    toast('已重置');
-  }
-
-  function init(){
-    var saved = null;
-    try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-    state.base = (saved && saved.base) ? saved.base : DEFAULT_BASE;
-    $('baseUrl').value = state.base;
-
-    $('btnTest').addEventListener('click', testConn);
-    $('btnSave').addEventListener('click', save);
-    $('btnReset').addEventListener('click', reset);
-    $('btnTodos').addEventListener('click', loadTodos);
-    $('baseUrl').addEventListener('keydown', function(e){ if (e.key === 'Enter') testConn(); });
-
-    log('当前配置地址：' + state.base);
-  }
-
-  document.addEventListener('DOMContentLoaded', init);
+  /* 初始化 */
+  refresh();
+  setStatus('', '');
 })();
 </script>
 </body>

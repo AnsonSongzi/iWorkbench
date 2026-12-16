@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iWorkbench · iDeskTodo 对接配置</title>
+<style>
+  :root{
+    --bg:#0b0f16; --panel:rgba(22,28,40,.72); --line:rgba(255,255,255,.09);
+    --text:#e8eefc; --sub:#8b98b3; --accent:#4f8cff; --ok:#35d39a; --warn:#ffb020; --err:#ff5d6c;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:
+      radial-gradient(1200px 600px at 12% -10%, rgba(79,140,255,.20), transparent 60%),
+      radial-gradient(900px 500px at 90% 0%, rgba(53,211,154,.12), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+    padding:28px 20px 64px;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+  .logo{
+    width:42px;height:42px;border-radius:12px;flex:0 0 auto;
+    background:linear-gradient(135deg,#4f8cff,#35d39a);
+    display:grid;place-items:center;font-weight:800;font-size:18px;color:#08111f;
+  }
+  h1{font-size:20px;margin:0;letter-spacing:.4px}
+  header .sub{color:var(--sub);font-size:13px;margin-top:3px}
+  .badge{
+    margin-left:auto;font-size:12px;padding:6px 12px;border-radius:999px;
+    border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--sub);
+    display:flex;align-items:center;gap:7px;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--sub)}
+  .dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  .dot.err{background:var(--err);box-shadow:0 0 10px var(--err)}
+
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;backdrop-filter:blur(14px);margin-bottom:16px;
+  }
+  .card h2{font-size:14px;margin:0 0 14px;color:var(--sub);font-weight:600;letter-spacing:.6px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  input[type=text]{
+    flex:1 1 300px;min-width:220px;padding:12px 14px;border-radius:11px;
+    border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--text);
+    font-size:14px;font-family:inherit;outline:none;transition:.18s;
+  }
+  input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,140,255,.16)}
+  button{
+    padding:12px 18px;border-radius:11px;border:1px solid var(--line);cursor:pointer;
+    background:rgba(255,255,255,.06);color:var(--text);font-size:14px;font-family:inherit;
+    transition:.18s;white-space:nowrap;
+  }
+  button:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+  button:active{transform:translateY(0)}
+  button.primary{background:linear-gradient(135deg,#4f8cff,#3a6fe0);border-color:transparent;font-weight:600}
+  button.primary:hover{filter:brightness(1.08)}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .hint{color:var(--sub);font-size:12px;margin-top:10px;line-height:1.7}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:4px}
+  .kv{background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+  .kv .k{font-size:11px;color:var(--sub);letter-spacing:.5px;margin-bottom:6px}
+  .kv .v{font-size:15px;font-weight:600;word-break:break-all}
+  .caps{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .cap{
+    font-size:12px;padding:6px 11px;border-radius:8px;border:1px solid var(--line);
+    background:rgba(53,211,154,.10);color:var(--ok);
+  }
+  .cap.off{background:rgba(255,255,255,.03);color:var(--sub);text-decoration:line-through}
+
+  .todos{display:flex;flex-direction:column;gap:9px;max-height:430px;overflow:auto}
+  .todo{
+    display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border-radius:12px;
+    background:rgba(0,0,0,.22);border:1px solid var(--line);
+  }
+  .todo.done{opacity:.5}
+  .todo .t{flex:1;min-width:0}
+  .todo .title{font-size:14px;margin-bottom:5px;line-height:1.5;word-break:break-word}
+  .todo.done .title{text-decoration:line-through}
+  .todo .meta{font-size:12px;color:var(--sub);display:flex;gap:12px;flex-wrap:wrap}
+  .pri{
+    font-size:11px;padding:3px 9px;border-radius:6px;font-weight:600;flex:0 0 auto;margin-top:1px;
+  }
+  .pri.urgent{background:rgba(255,93,108,.16);color:#ff8a95}
+  .pri.high{background:rgba(255,176,32,.16);color:#ffc861}
+  .pri.normal{background:rgba(79,140,255,.16);color:#8ab4ff}
+  .pri.low{background:rgba(255,255,255,.07);color:var(--sub)}
+
+  details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  summary{cursor:pointer;color:var(--sub);font-size:13px;user-select:none}
+  pre{
+    margin:12px 0 0;padding:14px;border-radius:11px;background:rgba(0,0,0,.4);
+    border:1px solid var(--line);font-size:12px;line-height:1.65;overflow:auto;max-height:340px;
+    font-family:Consolas,"Cascadia Code",monospace;color:#b9c8e4;
+  }
+  .log{font-family:Consolas,monospace;font-size:12px;line-height:1.9;color:var(--sub);max-height:180px;overflow:auto}
+  .log .ok{color:var(--ok)} .log .err{color:var(--err)} .log .warn{color:var(--warn)}
+  .empty{text-align:center;padding:34px 10px;color:var(--sub);font-size:13px}
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+    background:rgba(20,26,38,.96);border:1px solid var(--line);color:var(--text);
+    padding:12px 20px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;
+    transition:.25s;backdrop-filter:blur(10px);z-index:99;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (max-width:600px){
+    body{padding:18px 14px 56px}
+    .badge{margin-left:0;width:100%;justify-content:center}
+    .card{padding:16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">iW</div>
+    <div>
+      <h1>iWorkbench 对接配置</h1>
+      <div class="sub">数据源：iDeskTodo 桌面端 · 协议 workbench/1</div>
+    </div>
+    <div class="badge"><span class="dot" id="dot"></span><span id="connText">未连接</span></div>
+  </header>
+
+  <section class="card">
+    <h2>① 服务地址</h2>
+    <div class="row">
+      <input type="text" id="baseUrl" placeholder="http://127.0.0.1:8787" spellcheck="false">
+      <button class="primary" id="btnTest">测试连接</button>
+      <button id="btnSave">保存配置</button>
+      <button id="btnReset">重置</button>
+    </div>
+    <div class="hint">
+      本机默认 <code>http://127.0.0.1:8787</code>；跨设备访问需在 iDeskTodo 设置中开启「允许手机访问（同一 Wi-Fi）」，改填界面显示的局域网地址。
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>② 对接状态</h2>
+    <div class="grid" id="statusGrid">
+      <div class="kv"><div class="k">应用名称</div><div class="v" id="vApp">—</div></div>
+      <div class="kv"><div class="k">应用版本</div><div class="v" id="vVersion">—</div></div>
+      <div class="kv"><div class="k">协议版本</div><div class="v" id="vApi">—</div></div>
+      <div class="kv"><div class="k">待办条数</div><div class="v" id="vCount">—</div></div>
+    </div>
+    <div class="caps" id="caps"></div>
+    <details>
+      <summary>查看 manifest 原始响应</summary>
+      <pre id="manifestRaw">尚未拉取</pre>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>③ 待办数据</h2>
+    <div class="row" style="margin-bottom:14px">
+      <button class="primary" id="btnTodos">拉取待办</button>
+      <span class="hint" style="margin:0">只读预览，写回功能将在插件版本中提供</span>
+    </div>
+    <div class="todos" id="todoList"><div class="empty">连接成功后点击「拉取待办」查看数据</div></div>
+  </section>
+
+  <section class="card">
+    <h2>④ 连接日志</h2>
+    <div class="log" id="log"><div>等待操作…</div></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var KEY = 'iworkbench.config.v1';
+  var DEFAULT_BASE = 'http://127.0.0.1:8787';
+  var PRI_LABEL = { urgent:'紧急', high:'高', normal:'普通', low:'低' };
+  var CAP_LABEL = { read:'读取', write:'写入', merge:'合并写入', lan:'局域网', snapshot:'快照', cors:'跨域' };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { base: DEFAULT_BASE, manifest: null, connected: false };
+
+  function toast(msg, type){
+    var t = $('toast');
+    t.textContent = msg;
+    t.style.borderColor = type === 'err' ? 'var(--err)' : (type === 'ok' ? 'var(--ok)' : 'var(--line)');
+    t.classList.add('show');
+    clearTimeout(t._tid);
+    t._tid = setTimeout(function(){ t.classList.remove('show'); }, 2400);
+  }
+
+  function log(msg, type){
+    var box = $('log');
+    if (box.dataset.init !== '1'){ box.innerHTML = ''; box.dataset.init = '1'; }
+    var line = document.createElement('div');
+    var now = new Date();
+    var ts = ('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2)+':'+('0'+now.getSeconds()).slice(-2);
+    line.className = type || '';
+    line.textContent = '['+ts+'] '+msg;
+    box.appendChild(line);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function setConn(mode, text){
+    var dot = $('dot');
+    dot.className = 'dot' + (mode === 'ok' ? ' on' : (mode === 'err' ? ' err' : ''));
+    $('connText').textContent = text;
+    state.connected = mode === 'ok';
+  }
+
+  function normBase(v){
+    v = (v || '').trim().replace(/\/+$/, '');
+    if (!v) return DEFAULT_BASE;
+    if (!/^https?:\/\//i.test(v)) v = 'http://' + v;
+    return v;
+  }
+
+  function fetchJson(path, timeoutMs){
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = null;
+    if (ctl) timer = setTimeout(function(){ ctl.abort(); }, timeoutMs || 6000);
+    return fetch(state.base + path, {
+      method: 'GET',
+      headers: { 'Accept': 'application/json' },
+      signal: ctl ? ctl.signal : undefined,
+      cache: 'no-store'
+    }).then(function(r){
+      if (timer) clearTimeout(timer);
+      return r.text().then(function(txt){
+        var data = null;
+        try { data = JSON.parse(txt); } catch (e) {}
+        if (!r.ok) throw new Error('HTTP ' + r.status + (data && data.error ? '：' + data.error : ''));
+        if (!data) throw new Error('返回内容不是合法 JSON');
+        return data;
+      });
+    }).catch(function(e){
+      if (timer) clearTimeout(timer);
+      if (e && e.name === 'AbortError') throw new Error('请求超时（' + ((timeoutMs||6000)/1000) + 's）');
+      if (e instanceof TypeError) throw new Error('无法连接，请确认 iDeskTodo 已启动且地址正确');
+      throw e;
+    });
+  }
+
+  function renderManifest(m){
+    state.manifest = m;
+    $('vApp').textContent = m.app || '—';
+    $('vVersion').textContent = m.version || '—';
+    $('vApi').textContent = m.apiVersion || '—';
+    $('manifestRaw').textContent = JSON.stringify(m, null, 2);
+
+    var caps = $('caps');
+    caps.innerHTML = '';
+    var c = m.capabilities || {};
+    Object.keys(CAP_LABEL).forEach(function(k){
+      var el = document.createElement('span');
+      el.className = 'cap' + (c[k] ? '' : ' off');
+      el.textContent = CAP_LABEL[k] + (c[k] ? ' ✓' : ' ✕');
+      caps.appendChild(el);
+    });
+
+    if (m.priorityValues && m.priorityValues.length){
+      log('priority 合法取值：' + m.priorityValues.join(' / '));
+    }
+  }
+
+  function renderTodos(items){
+    var box = $('todoList');
+    box.innerHTML = '';
+    if (!items || !items.length){
+      box.innerHTML = '<div class="empty">暂无待办数据</div>';
+      return;
+    }
+    items.forEach(function(it){
+      var row = document.createElement('div');
+      row.className = 'todo' + (it.done ? ' done' : '');
+
+      var pri = document.createElement('span');
+      var pv = String(it.priority || '').toLowerCase();
+      pri.className = 'pri ' + (PRI_LABEL[pv] ? pv : 'low');
+      pri.textContent = PRI_LABEL[pv] || (it.priority || '—');
+
+      var main = document.createElement('div');
+      main.className = 't';
+      var title = document.createElement('div');
+      title.className = 'title';
+      title.textContent = it.title || '(无标题)';
+      var meta = document.createElement('div');
+      meta.className = 'meta';
+      if (it.due_date) meta.appendChild(span('截止 ' + it.due_date));
+      if (it.contact) meta.appendChild(span(it.contact));
+      if (it.done) meta.appendChild(span('已完成'));
+      main.appendChild(title);
+      if (meta.childNodes.length) main.appendChild(meta);
+
+      row.appendChild(pri);
+      row.appendChild(main);
+      box.appendChild(row);
+    });
+
+    function span(t){ var s = document.createElement('span'); s.textContent = t; return s; }
+  }
+
+  function testConn(){
+    state.base = normBase($('baseUrl').value);
+    $('baseUrl').value = state.base;
+    setConn('wait', '连接中…');
+    log('正在测试 ' + state.base + ' …');
+    $('btnTest').disabled = true;
+
+    fetchJson('/api/workbench/ping', 6000).then(function(p){
+      if (!p.ok) throw new Error(p.error || 'ping 返回 ok=false');
+      setConn('ok', '已连接');
+      $('vApp').textContent = p.app || '—';
+      $('vApi').textContent = p.apiVersion || '—';
+      $('vCount').textContent = (p.count != null ? p.count : '—');
+      log('ping 成功：' + (p.app || '') + ' ' + (p.apiVersion || '') + '，待办 ' + p.count + ' 条', 'ok');
+      return fetchJson('/api/workbench/manifest', 6000);
+    }).then(function(m){
+      renderManifest(m);
+      log('manifest 拉取成功，能力位已解析', 'ok');
+      toast('对接成功', 'ok');
+    }).catch(function(e){
+      setConn('err', '连接失败');
+      log('测试失败：' + e.message, 'err');
+      toast(e.message, 'err');
+    }).then(function(){
+      $('btnTest').disabled = false;
+    });
+  }
+
+  function loadTodos(){
+    if (!state.connected){ toast('请先测试连接', 'err'); return; }
+    $('btnTodos').disabled = true;
+    log('正在拉取待办…');
+    fetchJson('/api/todos', 10000).then(function(d){
+      var items = d.items || [];
+      renderTodos(items);
+      $('vCount').textContent = items.length;
+      log('拉取成功，共 ' + items.length + ' 条', 'ok');
+      toast('已拉取 ' + items.length + ' 条待办', 'ok');
+    }).catch(function(e){
+      log('拉取失败：' + e.message, 'err');
+      toast(e.message, 'err');
+    }).then(function(){
+      $('btnTodos').disabled = false;
+    });
+  }
+
+  function save(){
+    var cfg = { base: normBase($('baseUrl').value) };
+    state.base = cfg.base;
+    try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+    log('配置已保存到本地：' + cfg.base, 'ok');
+    toast('配置已保存', 'ok');
+  }
+
+  function reset(){
+    $('baseUrl').value = DEFAULT_BASE;
+    state.base = DEFAULT_BASE;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    setConn('', '未连接');
+    $('vApp').textContent = '—'; $('vVersion').textContent = '—';
+    $('vApi').textContent = '—'; $('vCount').textContent = '—';
+    $('caps').innerHTML = '';
+    $('manifestRaw').textContent = '尚未拉取';
+    $('todoList').innerHTML = '<div class="empty">连接成功后点击「拉取待办」查看数据</div>';
+    log('已重置为默认配置');
+    toast('已重置');
+  }
+
+  function init(){
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    state.base = (saved && saved.base) ? saved.base : DEFAULT_BASE;
+    $('baseUrl').value = state.base;
+
+    $('btnTest').addEventListener('click', testConn);
+    $('btnSave').addEventListener('click', save);
+    $('btnReset').addEventListener('click', reset);
+    $('btnTodos').addEventListener('click', loadTodos);
+    $('baseUrl').addEventListener('keydown', function(e){ if (e.key === 'Enter') testConn(); });
+
+    log('当前配置地址：' + state.base);
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
